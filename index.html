@@ -1714,7 +1714,7 @@ function bgm(on){clearInterval(BT);BT=0;if(!on||!bOn||!sOn)return;const a=ac();i
    nx+=sp;i++}},25)}
 // ---------- 저장 ----------
 const DAY=864e5,H=36e5;
-function keys(){const s=Date.now()+3*H;const dk=Math.floor(s/DAY),dow=new Date(s).getUTCDay(),wk=dk-((dow+4)%7);return{dk,wk,dr:(dk+1)*DAY-s,wr:(wk+7)*DAY-s}}
+function keys(){const s=Date.now()+3*H;const dk=Math.floor(s/DAY),hk=Math.floor(s/H);return{dk,hk,dr:(dk+1)*DAY-s,hr:(hk+1)*H-s}}
 const fmt=ms=>{const h=Math.floor(ms/H),m=Math.floor(ms%H/6e4);return h>=24?`${Math.floor(h/24)}일 ${h%24}시간`:`${h}시간 ${m}분`};
 let fx=null,G=null,dbRef=null,pend=false,writing=false,cloud=false;
 // 개발자 수치 조정 (개발자 모드가 켜져 있을 때만 적용)
@@ -1814,10 +1814,10 @@ const spK=d=>d.kw&&KW[d.kw]?d.kw:KW[d.n]?d.n:'임시';
 const gst=d=>d.g==null?'':` g g${d.g}`;
 const TYN={atk:'공격',def:'방어',skl:'스킬'};const cardH=(d,a,v,no,k)=>`<button class="card ${typ(d)}${d.sp?' sp':''}${d.su?' su':''}${no?' no':''}${gst(d)}" data-a="${a}" data-v="${v}"><span class="co">${d.c}</span><span class="nm">${d.n}</span>${d.sym&&!CI[k]?`<span class="cart sym s-${d.su||'b'}">${d.sym}</span>`:`<span class="cart">${ico(ci(k),48)}</span>`}<span class="ty">${TYN[typ(d)]}</span><span class="ds">${desc(d)}</span>${d.ctr?'<span class="tag c kw" data-kw="카운터">카운터</span>':''}${d.gc?'<span class="tag gc kw" data-kw="집중 스킬">집중</span>':''}${d.gr?'<span class="tag gr kw" data-kw="중력 해방">해방</span>':''}${CO[k]?`<span class="tag cl${syn(k)?' on':''} kw" data-kw="직업 시너지">${CO[k]==='dest'?'디트':'버서커'}</span>`:''}${d.tst?'<span class="tag c kw" data-kw="시간 정지">시간 정지</span>':''}${d.once?'<span class="tag c kw" data-kw="관문당 1번">1회</span>':''}${d.sp?`<span class="tag sp kw" data-kw="${spK(d)}">임시</span>`:''}</button>`;
 let tt=0;function toast(t){const e=document.getElementById('toast');e.innerHTML=`<div class="toast">${t}</div>`;clearTimeout(tt);tt=setTimeout(()=>e.innerHTML='',1800)}
-function checkReset(){const k=keys();if(G.daily.k!==k.dk)G.daily={k:k.dk,ch:0,gd:0};if(G.weekly.k!==k.wk){G.weekly={k:k.wk,cl:{}};G.earn=0}}
+function checkReset(){const k=keys();if(G.daily.k!==k.hk)G.daily={k:k.hk,ch:0,gd:0};if(G.weekly.k!==k.dk){G.weekly={k:k.dk,cl:{}};G.earn=0}}
 const PKN={atk:'공격',multi:'연타',ctr:'카운터',chg:'무력화',buff:'강화',weak:'약화'};
 // 공략을 숨기는 보스 기믹 설명 (KW 공용)
-const VER='v1.81';document.getElementById('ver').textContent=VER;  // 패치 버전: tools/pages.py가 배포 때마다 pages 커밋 수+1로 갱신
+const VER='v1.82';document.getElementById('ver').textContent=VER;  // 패치 버전: tools/pages.py가 배포 때마다 pages 커밋 수+1로 갱신
 const KWG='보스 기믹. 공략법은 직접 찾아야 함.';
 const KW={'직업 시너지':()=>isD()?'디스트로이어 카드 사용 시 중력 코어 +1.':'버서커 카드 사용 시 분노 +8.','중력 코어':'집중 카드로 충전 (최대 3). 해방 카드가 전부 소모.','집중 스킬':'중력 코어 생성 (최대 3).','중력 해방':()=>ideK()==='rh'?'중력 코어 전부 소모. 코어당 피해 +30% · 무력화 +15% · 치명타 +12%.':ideK()==='gt'?'중력 코어 전부 소모. 코어당 피해 +15% · 무력화 +30%.':'중력 코어 전부 소모. 코어당 피해 +15% · 무력화 +15%.','분노의 망치':'해방 코어당 피해 +30% · 치명타 +12%. 초중력 2턴: 즉시 코어 3 · 주는 피해 +25%.','중력 수련':'해방 코어당 피해 +15% · 무력화 +30%. 초중력 4턴(발동 턴 포함): 다운 면역 · 받는 피해 -50% · 매 턴 볼텍스 그라비티 자동 발사(피해 12 · 무력화 35 · 카운터). 초중력 게이지 획득량 -40%.','아드로핀':'공격력 +30% · 매 턴 최대 기력 +1. 턴 종료 시 1씩 감소.','폭주':()=>ideK()==='mad'?'분노 게이지가 가득 차면 사용. 광기: 폭주 영구 지속 · 피해 +25% · 받는 피해 -70% · 최대 HP 25%.':'분노 게이지가 가득 차면 사용. 광전사의 비기: 폭주 3턴 · 피해 +40% · 치명타 +20% · 피의 해방(피해 16 · 무력화 20)으로 마무리.','광전사의 비기':'폭주 3턴: 피해 +40% · 치명타 +20%. 피의 해방(피해 16 · 무력화 20)으로 마무리.','광기 각인':'폭주 영구 지속. 피해 +25% · 받는 피해 -70% · 최대 HP 25%.','레드 더스트':'공격력 증가. 턴 종료 시 1씩 감소.','관문당 1번':'관문마다 1회 (레이드 밖에선 전투마다 1회).','다운 게이지':'피격 시 증가, 100이면 다음 턴 넘어짐. 방어로 전부 막으면 절반, 피격 없는 턴엔 -20.','넘어짐':'기력 0 · 받는 피해 +30% · 카드 사용 불가. 기상기로 즉시 기상 가능.','기상기':'넘어졌을 때 즉시 기상. 사용 후 10턴 뒤 재충전.','다운 공격':'다운 게이지 증가량: 무력화 필요 100 · 카운터 가능 50 · 연타 30 · 일반 25. 방어로 전부 막으면 절반.','취약':'받는 피해 +20%. 턴 종료 시 1씩 감소.','쇠약':'주는 피해 -25%. 턴 종료 시 1씩 감소.',
  '출혈':'턴 종료 시 중첩×2 피해.',
@@ -2173,26 +2173,26 @@ const lifeBar=()=>{const e=lifeE(),full=e>=LMAX,left=full?0:Math.ceil((LMAX-e)/L
 setInterval(()=>{if(!G||scr!=='town'||tab!=='life')return;const el=document.getElementById('lfe');if(!el)return;const b=G.life.e;el.innerHTML=lifeBar();if(b<LCOST&&G.life.e>=LCOST)render()},1000);
 // ---------- 화면 ----------
 function topH(){return `<div class="top"><span>Lv <i>${ilvl()}</i></span><span>${ico('gold',24)}<i>${G.gold.toLocaleString()}</i></span><span>${ico('des',24)}<i>${G.mat.des}</i></span><span>${ico('grd',24)}<i>${G.mat.grd}</i></span><span>${ico('brk',24)}<i>${G.mat.brk}</i></span><button class="snd" data-a="snd">${sOn?'소리 켬':'소리 끔'}</button></div>`}
-const TABS=[['home','홈'],['daily','일일'],['raid','레이드'],['ref','재련'],['inv','인벤'],['deck','덱'],['eng','각인'],['life','생활'],['shop','상점'],['rank','랭킹'],['set','설정']];
+const TABS=[['home','홈'],['daily','숙제'],['raid','레이드'],['ref','재련'],['inv','인벤'],['deck','덱'],['eng','각인'],['life','생활'],['shop','상점'],['rank','랭킹'],['set','설정']];
 function navH(){const T=dev()?[...TABS,['dev','개발']]:TABS;return `<nav class="nav" style="grid-template-columns:repeat(${T.length},minmax(0,1fr))">${T.map(([k,n])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</nav>`}
 function homeH(){const c=CL[G.cls],k=keys(),dl=2-G.daily.ch+1-G.daily.gd,rd=RAIDS.filter(r=>{const c=G.weekly.cl[r.id]||0;return !r.off&&c<r.gates.length&&ilvl()>=(r.gates[c].req||r.req)}).length;
  return `<div class="box hero">${img(G.cls)}<div><h1>${esc(G.nm)} <small class="dim" style="font-size:13px;text-shadow:none">${c.n}</small></h1>${nmEd?`<div class="nmr"><input id="nmi" maxlength="12" value="${esc(G.nm)}" aria-label="새 이름 (최대 12자)" autocomplete="off" enterkeyhint="done"><button data-a="nmsave">저장</button><button data-a="nmno">취소</button></div>`:`<button class="nmb" data-a="nmed">이름 변경</button>`}<div class="big">Lv ${ilvl()}</div><div>전투력 <b style="color:var(--gold)">${cp().toLocaleString()}</b></div><div class="dim">${c.d}</div></div></div>
  ${clsH()}${ideH()}<div class="grid2"><div class="box"><h2>능력치</h2><div class="kv"><span>전투력</span><span>${cp().toLocaleString()}</span><span>공격력</span><span>+${Math.round((dmgMul()-1)*100)}% (무기 +${eL('w')})</span><span>${kw('치명타')}</span><span>${Math.round(crR()*100)}% · 피해 ${Math.round(crD()*100)}%</span><span>최대 HP</span><span>${maxHp()}</span><span>시작 방어</span><span>${sBlk()}</span><span>각인</span><span>${G.eng.map(e=>`${RL[e].n} <small style="color:${GC[(G.es[e]-1)>>2]}">${(G.es[e]-1)%4+1}</small>`).join(', ')||'없음'}</span><span>덱</span><span>${G.deck.length}장</span></div></div>
- <div class="box"><h2>오늘의 할 일</h2><div class="kv"><span>일일 숙제</span><span>${dl>0?`${dl}회 남음`:'<span class="tag ok">완료</span>'}</span><span>주간 레이드</span><span>${rd?`${rd}개 입장 가능`:'입장 가능 없음'}</span><span>이번 주 레이드 골드</span><span>${G.earn.toLocaleString()}</span><span>일일 초기화</span><span>${fmt(k.dr)} 후 (매일 06시)</span><span>주간 초기화</span><span>${fmt(k.wr)} 후 (수 06시)</span></div></div></div>
- <div class="box"><h2>플레이 방법</h2><div class="dim">일일 숙제·레이드에서 장비와 재료를 모으세요. 장비를 재련하면 아이템 레벨이 오르고, 등급·품질이 좋은 장비일수록 전투력이 올라요. 입장 레벨이 되면 주간 레이드에 들어가 큰 골드와 카드, 높은 등급 각인서를 얻으세요. 각인서는 각인 탭에서 읽어 각인을 올리고, 최대 5종까지 장착해요. 전투 중 <span class="tag c">카운터 가능</span> 패턴엔 카운터 카드를, <span class="tag o">무력화 필요</span> 패턴엔 그 턴 안에 무력화 게이지를 비우세요.</div></div>`}
+ <div class="box"><h2>오늘의 할 일</h2><div class="kv"><span>시간 숙제</span><span>${dl>0?`${dl}회 남음`:'<span class="tag ok">완료</span>'}</span><span>일일 레이드</span><span>${rd?`${rd}개 입장 가능`:'입장 가능 없음'}</span><span>오늘 레이드 골드</span><span>${G.earn.toLocaleString()}</span><span>숙제 초기화</span><span>${fmt(k.hr)} 후 (매시 정각)</span><span>레이드 초기화</span><span>${fmt(k.dr)} 후 (매일 06시)</span></div></div></div>
+ <div class="box"><h2>플레이 방법</h2><div class="dim">시간 숙제·레이드에서 장비와 재료를 모으세요. 장비를 재련하면 아이템 레벨이 오르고, 등급·품질이 좋은 장비일수록 전투력이 올라요. 입장 레벨이 되면 일일 레이드에 들어가 큰 골드와 카드, 높은 등급 각인서를 얻으세요. 각인서는 각인 탭에서 읽어 각인을 올리고, 최대 5종까지 장착해요. 전투 중 <span class="tag c">카운터 가능</span> 패턴엔 카운터 카드를, <span class="tag o">무력화 필요</span> 패턴엔 그 턴 안에 무력화 게이지를 비우세요.</div></div>`}
 function ideDH(){const o=[['rh','분노의 망치','코어를 모아 한 방',kw('분노의 망치','해방 피해·치명타 강화 · 초중력 2턴 피해 증가')],['gt','중력 수련','버티며 무너뜨리기',kw('중력 수련','해방 무력화 강화 · 초중력 4턴 자동 무력화 · 피해 -50%')]],c=ideK();
  return `<div class="box"><h2>직업 각인 <small class="dim" style="font-size:12px">초중력 게이지가 차면 초중력</small></h2><div class="ides gv">${o.map(([k,n,t,d])=>`<button class="ide ${k}${c===k?' on':''}" data-a="ide" data-v="${k}" aria-pressed="${c===k}"><b>${n}</b><small>${t}</small><span>${d}</span></button>`).join('')}</div></div>`}
 function clsH(){return `<div class="box"><h2>직업 <small class="dim" style="font-size:12px">덱은 직업마다 따로 · 자기 직업 카드 사용 시 시너지</small></h2><div class="ides cls">${Object.entries(CL).map(([k,c])=>`<button class="ide${G.cls===k?' on':''}" data-a="cls" data-v="${k}" aria-pressed="${G.cls===k}">${img(k)}<b>${c.n}</b><span>${c.d}</span></button>`).join('')}</div></div>`}
 function ideH(){if(isD())return ideDH();const o=[['bigi','광전사의 비기','짧고 굵게',kw('광전사의 비기','폭주 3턴 피해·치명타 증가 · 피의 해방으로 마무리')],['mad','광기','끝나지 않는 폭주',kw('광기 각인','폭주 영구 지속 · 최대 HP 25%')]];
  return `<div class="box"><h2>직업 각인 <small class="dim" style="font-size:12px">분노 게이지가 차면 폭주</small></h2><div class="ides">${o.map(([k,n,t,d])=>`<button class="ide ${k}${G.ide===k?' on':''}" data-a="ide" data-v="${k}" aria-pressed="${G.ide===k}"><b>${n}</b><small>${t}</small><span>${d}</span></button>`).join('')}</div></div>`}
-function dailyH(){const t=tier();return `<div class="box"><h2>일일 숙제 · 티어 ${t}</h2><div class="dim">레벨에 따라 티어가 오르고 적과 보상이 강해집니다. 패배하면 횟수가 차감되지 않아요.</div></div>
+function dailyH(){const t=tier();return `<div class="box"><h2>시간 숙제 · 티어 ${t}</h2><div class="dim">레벨에 따라 티어가 오르고 적과 보상이 강해집니다. 패배하면 횟수가 차감되지 않아요.</div></div>
  <div class="box"><div class="row sp"><div class="row">${img('imp','')}<div><b>카오스 던전</b><div class="dim">카오스 몬스터 3연전 · HP 유지</div></div></div><span class="tag ${G.daily.ch>=2?'ok':''}">${G.daily.ch}/2</span></div>
  <p class="dim">보상: 골드 ${60*t}~, 파괴석·수호석 ${20*t}~, 돌파석 ${t>=2?'':'확률 '}${t}, 카드 35%, 장비 50%, 각인서 2권, 용암·빙하의 숨결</p><button class="gold" data-a="ch" ${G.daily.ch>=2&&!dev()?'disabled':''}>입장</button></div>
  <div class="box"><div class="row sp"><div class="row">${img('gdn','')}<div><b>가디언 토벌 — 서리송곳니</b><div class="dim">무력화·카운터 연습용 중형 보스</div></div></div><span class="tag ${G.daily.gd>=1?'ok':''}">${G.daily.gd}/1</span></div>
  <p class="dim">보상: 골드 ${100*t}~, 돌파석 ${2*t+1}, 파괴석·수호석 ${12*t}, 카드 60%, 장비 1개, 각인서 3권, 용암·빙하의 숨결</p><button class="gold" data-a="gd" ${G.daily.gd>=1&&!dev()?'disabled':''}>입장</button></div>`}
-function raidH(){return `<div class="box"><h2>주간 레이드</h2><div class="dim">관문별 골드는 주 1회만 받을 수 있고, 수요일 06시에 초기화됩니다. 관문마다 카드 1장, 장비 1개, 각인서 4권, 용암·빙하의 숨결, 야금술·재봉술 중 1권을 주고, 마지막 관문은 장비 1개, 각인서 4권, 야금술·재봉술 1권씩을 더 줍니다. 레이드가 높을수록 장비와 각인서가 상위 등급으로 나와요.</div></div>`+
+function raidH(){return `<div class="box"><h2>일일 레이드</h2><div class="dim">관문별 골드는 하루 1회만 받을 수 있고, 매일 06시에 초기화됩니다. 관문마다 카드 1장, 장비 1개, 각인서 4권, 용암·빙하의 숨결, 야금술·재봉술 중 1권을 주고, 마지막 관문은 장비 1개, 각인서 4권, 야금술·재봉술 1권씩을 더 줍니다. 레이드가 높을수록 장비와 각인서가 상위 등급으로 나와요.</div></div>`+
  RAIDS.filter(R=>!R.off).map(R=>{const c=G.weekly.cl[R.id]||0,done=c>=R.gates.length,ok=ilvl()>=(R.gates[done?0:c].req||R.req);
- return `<div class="box"><div class="row sp"><div class="row">${img(R.spr,'')}<div><b>${R.n}</b><div class="dim">보스 ${R.boss} · 입장 Lv ${R.req} · ${R.gates.length}관문 · 최대 ${GR[GT[R.id].length-1]}</div></div></div>${done?'<span class="tag ok">주간 완료</span>':ok?'':'<span class="tag">레벨 부족</span>'}</div>
+ return `<div class="box"><div class="row sp"><div class="row">${img(R.spr,'')}<div><b>${R.n}</b><div class="dim">보스 ${R.boss} · 입장 Lv ${R.req} · ${R.gates.length}관문 · 최대 ${GR[GT[R.id].length-1]}</div></div></div>${done?'<span class="tag ok">오늘 완료</span>':ok?'':'<span class="tag">레벨 부족</span>'}</div>
  <div class="gate">${R.gates.map((g,i)=>`<span class="tag ${i<c?'ok':i===c&&ok?'g':''}">${i+1}관문${g.req&&g.req!==R.req?` Lv${g.req}`:''} ${g.gold}G${i<c?' 완료':''}</span>`).join('')}</div>
  <details class="pcs"><summary>관문·패턴 카드</summary>${R.gates.map(gateCards).join('')}</details>
  ${done&&!dev()?'':`<button class="gold" data-a="raid" data-v="${R.id}" ${ok?'':'disabled'}>${done?'1관문 다시 입장 (개발자)':`${c+1}관문 입장`}</button>`}</div>`}).join('')}
@@ -2277,7 +2277,7 @@ function invH(){const slot=(ic,n,c,o)=>slotH(ic,n,c,o);
  <div class="box"><div class="row sp"><h2>장착 장비</h2><span class="tag g">Lv ${ilvl()} · 전투력 ${cp().toLocaleString()}</span></div><div class="inv">${SL.map(([k,n,ic])=>slot(ic,n,'+'+eL(k),{g:G.eq[k].g,t:`${GR[G.eq[k].g]} ${n} +${eL(k)} · 품질 ${G.eq[k].q}`,tl:`<span class="st">${G.eq[k].q}</span>`})).join('')}</div></div>
  <div class="box"><div class="row sp"><h2>가방</h2><span class="tag">${G.bag.length} / ${BAGMAX}</span></div><div class="inv">${Array.from({length:BAGMAX},(_,n)=>{const i=G.bag[n];return i?slot(SLI[i.s],SLN[i.s],isUp(i)?'↑':'',{g:i.g,a:'bsel',v:n,on:n===bsel,t:`${GR[i.g]} ${SLN[i.s]} · 품질 ${i.q}`,tl:`<span class="st">${i.q}</span>`}):'<div class="slot em"></div>'}).join('')}</div>
  ${bi?`<div class="idt">${ico(SLI[bi.s],48)}<span>${iTag(bi)}${isUp(bi)?' <span class="tag ok">↑</span>':''}<br><span class="dim">장착 중: ${GR[G.eq[bi.s].g]} · 품질 ${G.eq[bi.s].q}</span></span><div class="row"><button data-a="eq" data-v="${bsel}">장착</button><button data-a="slv" data-v="${bsel}">분해</button></div></div>`:''}
- ${G.bag.length?`${bi?'':'<div class="dim" style="margin-top:8px">칸을 누르면 장착하거나 분해할 수 있어요.</div>'}<p><button data-a="slvall">하위 장비 일괄 분해</button></p>`:'<div class="dim" style="margin-top:8px">일일 숙제·레이드에서 장비가 떨어집니다. 등급·품질이 높을수록 전투력이 올라요.</div>'}</div>
+ ${G.bag.length?`${bi?'':'<div class="dim" style="margin-top:8px">칸을 누르면 장착하거나 분해할 수 있어요.</div>'}<p><button data-a="slvall">하위 장비 일괄 분해</button></p>`:'<div class="dim" style="margin-top:8px">시간 숙제·레이드에서 장비가 떨어집니다. 등급·품질이 높을수록 전투력이 올라요.</div>'}</div>
  <div class="box"><h2>생활 재료</h2><div class="inv">${slot('life','생명의 기운',lifeE().toLocaleString())}${LW.map(([n],i)=>slot('lw'+i,n,G.lm[i].toLocaleString())).join('')}</div></div>
  <div class="box"><h2>각인서</h2><div class="inv">${[0,1,2,3,4,5].map(g=>slot('eb'+g,`${GR[g]} 각인서`,ebTot(g),{g})).join('')}</div></div>
  <div class="box"><div class="row sp"><h2>각인</h2><span class="tag">${G.eng.length} / ${EQN} 장착</span></div>${Object.keys(G.es).length?`<div class="inv">${Object.keys(RL).filter(k=>G.es[k]).map(k=>{const s=G.es[k];return slot('e_'+k,RL[k].n,(s-1)%4+1,{g:(s-1)>>2,t:`${RL[k].n} · ${sNm(s)}${has(k)?' · 장착 중':''}`,tl:has(k)?'<span class="tag g st">장착</span>':''})}).join('')}</div>`:'<div class="dim">아직 없음 — 각인 탭에서 각인서를 읽어 습득해요</div>'}</div>
@@ -2302,7 +2302,7 @@ function rankH(){if(!rDb&&!SBON)return `<div class="box"><h2>랭킹</h2><div cla
 function setH(){let code='';try{code=btoa(unescape(encodeURIComponent(JSON.stringify(G))))}catch(e){}
  return `<div class="box"><h2>저장</h2><div class="dim">${cloud?'진행 상황이 계정에 자동 저장되어 다른 기기에서도 이어집니다.':'이 브라우저에 자동 저장됩니다. 백업하려면 아래 코드를 복사해 두세요.'}</div></div>
  <div class="box"><h2>사운드</h2><div class="row"><button data-a="snd">효과음 ${sOn?'켬':'끔'}</button><button data-a="bgm">전투 배경음 ${bOn?'켬':'끔'}</button></div></div>
- <div class="box"><h2>개발자 모드</h2><div class="dim">켜면 일일 숙제·주간 레이드 입장 횟수 제한이 풀리고, 아래 탭에 <b>개발</b> 탭이 생겨 재화·장비·전투 수치를 조정할 수 있어요.</div><p><button class="${G.dev?'gold':''}" data-a="dev">개발자 모드 ${G.dev?'켬':'끔'}</button></p></div>
+ <div class="box"><h2>개발자 모드</h2><div class="dim">켜면 시간 숙제·일일 레이드 입장 횟수 제한이 풀리고, 아래 탭에 <b>개발</b> 탭이 생겨 재화·장비·전투 수치를 조정할 수 있어요.</div><p><button class="${G.dev?'gold':''}" data-a="dev">개발자 모드 ${G.dev?'켬':'끔'}</button></p></div>
  <div class="box"><h2>저장 코드 내보내기</h2><textarea id="exp" readonly>${code}</textarea><p><button data-a="copy">복사</button></p></div>
  <div class="box"><h2>저장 코드 불러오기</h2><textarea id="imp" placeholder="저장 코드를 붙여넣으세요"></textarea><p><button data-a="imp">불러오기</button></p></div>
  <div class="box"><h2>초기화</h2>${conf?'<p>모든 진행 상황이 지워집니다.</p><div class="row"><button class="gold" data-a="wipe">정말 초기화</button><button data-a="nowipe">취소</button></div>':'<button data-a="conf">데이터 초기화</button>'}</div>`}
@@ -2315,7 +2315,7 @@ function devH(){const n=(k,v,mx,lb)=>`<input type="number" inputmode="numeric" d
  <div class="box"><h2>장비</h2><div class="dim">재련 단계 0~${MAXL} · 등급 · 품질 0~100. '전체' 줄은 모든 부위에 한 번에 적용돼요.</div><div class="dvq"><span></span><b class="dim">재련</b><b class="dim">등급</b><b class="dim">품질</b>
  ${SL.map(([k,nm])=>`<span>${nm}</span>${n('hl.'+k,G.hl[k],MAXL,nm+' 재련')}${gs('g.'+k,G.eq[k].g,nm+' 등급')}${n('q.'+k,G.eq[k].q,100,nm+' 품질')}`).join('')}
  <span>전체</span>${n('hl.*','',MAXL,'전체 재련')}${gs('g.*','','전체 등급')}${n('q.*','',100,'전체 품질')}</div></div>
- <div class="box"><h2>진행</h2><div class="row"><button data-a="dvday">일일 횟수 초기화</button><button data-a="dvwk">주간 레이드 초기화</button><button data-a="dvcard">카드 전부 4장</button><button data-a="dveng">각인서 전 등급 20권씩</button><button data-a="dvlife">생명의 기운 가득</button></div></div>`}
+ <div class="box"><h2>진행</h2><div class="row"><button data-a="dvday">숙제 횟수 초기화</button><button data-a="dvwk">일일 레이드 초기화</button><button data-a="dvcard">카드 전부 4장</button><button data-a="dveng">각인서 전 등급 20권씩</button><button data-a="dvlife">생명의 기운 가득</button></div></div>`}
 function dvChange(t){if(!G||!dev())return;const raw=t.value;if(raw==='')return;let v=+raw;if(!isFinite(v))return;
  if(t.dataset.dv){const k=t.dataset.dv;v=clp(v,DVR[k][0],DVR[k][1]);if(k!=='pdm'&&k!=='bhp'&&k!=='bdm')v=Math.round(v);else v=Math.round(v*100)/100;G.dv[k]=v;t.value=v}
  else{const[a,b]=t.dataset.dg.split('.');v=Math.round(v);
@@ -2356,7 +2356,7 @@ function newH(){const fan=['k1','n2','k5'].map((k,i)=>CD[k]?`<span class="tfc ${
  <h1 class="tlogo"><img class="px" src="${logoSrc()}" alt="loaCard"></h1>
  <div class="tsub">도트 카드 레이드 RPG</div>
  <div class="tstage"><div class="tfan">${fan}</div>${img('warrior','tw')}</div>
- <div class="tbtn">${G?`<button class="gold" data-a="cont">이어하기</button><span class="dim">Lv ${ilvl()} · 전투력 ${cp().toLocaleString()}</span>`:`${Object.entries(CL).map(([k,c])=>`<button class="gold" data-a="new" data-v="${k}">${c.n}로 모험 시작</button>`).join('')}<span class="dim">일일 숙제로 성장하고 주간 레이드에서 보스를 공략하세요</span>`}</div>
+ <div class="tbtn">${G?`<button class="gold" data-a="cont">이어하기</button><span class="dim">Lv ${ilvl()} · 전투력 ${cp().toLocaleString()}</span>`:`${Object.entries(CL).map(([k,c])=>`<button class="gold" data-a="new" data-v="${k}">${c.n}로 모험 시작</button>`).join('')}<span class="dim">시간 숙제로 성장하고 일일 레이드에서 보스를 공략하세요</span>`}</div>
  <div class="tft">로스트아크 비영리 팬게임 · 공식 게임과 무관</div><div class="tft">패치 ${VER}</div></div>`}
 // 기력 구슬: 값이 바뀐 칸만 생성(enGain)/소모(enUse) 스트립을 steps()로 재생, 재렌더 시 음수 delay 로 이어서 재생
 function enOrbs(){const now=performance.now(),D=480,A=C.enA||(C.enA={}),p=C._enP===undefined?C.en:C._enP;
@@ -2407,7 +2407,7 @@ function act(b){const a=b.dataset.a,v=b.dataset.v;ac();
  if(a==='play'&&C&&CD[C.hand[+v]]&&CD[C.hand[+v]].c<=C.en)fly(b);
  if(a==='snd'){sOn=!sOn;saveSnd();bgm(scr==='fight');render();return}
  if(a==='dev'){G.dev=!G.dev;save();render();return}
- if(a.startsWith('dv')&&dev()){if(a==='dvrst'){G.dv={...DV0};toast('전투 수치를 기본값으로 되돌렸어요')}else if(a==='dvday'){G.daily.ch=0;G.daily.gd=0;toast('일일 횟수 초기화')}else if(a==='dvwk'){G.weekly.cl={};toast('주간 레이드 초기화')}
+ if(a.startsWith('dv')&&dev()){if(a==='dvrst'){G.dv={...DV0};toast('전투 수치를 기본값으로 되돌렸어요')}else if(a==='dvday'){G.daily.ch=0;G.daily.gd=0;toast('숙제 횟수 초기화')}else if(a==='dvwk'){G.weekly.cl={};toast('일일 레이드 초기화')}
   else if(a==='dvcard'){[...CL[G.cls].start,...pool()].forEach(k=>{if(CD[k])G.cards[k]=Math.max(G.cards[k]||0,4)});toast('카드를 4장씩 채웠어요')}else if(a==='dveng'){for(const k in RL){const b=G.eb[k]||(G.eb[k]=[0,0,0,0,0,0]);for(let g=0;g<6;g++)b[g]+=20}toast('모든 각인서를 등급마다 20권씩 받았어요')}else if(a==='dvlife'){G.life={e:LMAX,t:Date.now()};toast('생명의 기운을 가득 채웠어요')}save();render();return}
  if(a==='bgm'){bOn=!bOn;saveSnd();render();return}
  if(a==='new'){if(!CL[v])return;G=fresh(v);checkReset();save();scr='town';tab='home'}
