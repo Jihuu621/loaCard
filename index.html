@@ -148,7 +148,7 @@ h2{font-size:15px;margin:0 0 8px;color:var(--gold)}
 .rg.gv.on{box-shadow:inset 0 0 0 2px #9a7bc8}.rg.gv.on .rgt i{background:repeating-linear-gradient(115deg,#262b44 0 8px,#68386c 8px 16px,#9a7bc8 16px 22px,#68386c 22px 30px);background-size:60px 100%}.rg.gv.on .rgb{background:#9a7bc8;color:#170c2e}
 .gcs{flex:none;display:flex;gap:3px;cursor:help}.gcs i{width:10px;height:10px;transform:rotate(45deg);background:#1d1433;box-shadow:0 0 0 2px var(--k),inset 0 0 0 1px #3a2a6e}.gcs i.on{background:radial-gradient(#ffffff 0 20%,#c58cff 30%,#6a3fc0 75%);box-shadow:0 0 0 2px var(--k),0 0 6px #c58cff}
 .ult.gv.rdy{background:linear-gradient(#9a7bc8,#4a2a90)}.ult.gv.fin{background:linear-gradient(#d9c8f0,#6a3fc0);color:#170c2e;text-shadow:none}
-.tag.gc{background:#2ce8f5;color:#032}.tag.gr{background:#9a7bc8;color:#170c2e}
+.tag.cl{background:#3a4466;color:#c0cbdc}.tag.cl.on{background:var(--gold);color:#1b1020}.tag.gc{background:#2ce8f5;color:#032}.tag.gr{background:#9a7bc8;color:#170c2e}
 .ides.gv .ide{background:#140c26}.ides.gv .ide b{color:#d9c8f0}.ides.gv .ide small{color:#9a7bc8}.ides.gv .ide.on{background:linear-gradient(#3a2a6e,#170c2e);box-shadow:0 0 0 3px var(--k),0 0 0 5px #9a7bc8}
 .ides.cls .ide{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;background:#161320}.ides.cls .ide img{grid-row:span 2;width:64px;height:64px}.ides.cls .ide.on{background:linear-gradient(#2a2a44,#161320);box-shadow:0 0 0 3px var(--k),0 0 0 5px var(--gold)}.ides.cls .ide b{color:#fff}
 @keyframes rgB{to{background-position:60px 0}}
@@ -394,8 +394,8 @@ for(const k in CG)CD[k].g=CG[k];
 const x=(k,n)=>Array(n).fill(k);
 const CL={warrior:{n:'버서커',hp:80,d:'거대한 대검을 휘두르는 광전사. 분노를 모아 폭주하고, 방어와 무력화도 고루 갖췄어요',start:[...x('k1',4),...x('k2',4),'k3','k4'],pool:['k5','k6','k7','k8','k9','k10','w1','w2','w3','w4','w5','w6','r4','r7','m5','r6','m7','m8','w7','w8','w9','w10','w11','w12','w13','w14'],ult:{n:'분노 폭발',dmg:20,stg:20,blk:10}},
  dest:{n:'디스트로이어',hp:80,d:'거대한 해머로 중력을 다루는 전사. 중력 코어를 모아 한 번에 해방하고, 무력화에 강해요',start:[...x('d1',4),...x('d2',4),'d3','d4'],pool:['k6','k7','k8','k9','k10','m5','m7','m8','r6','w5','w8','w9','w13','w14','d5','d6','d7','d8','d9']}};
-// 직업 전용 카드: 어느 직업의 start/pool에 들어 있으면 그 직업만 덱에 넣을 수 있음. 어디에도 없는 카드(NP 등)는 공용
-const clsK=k=>Object.values(CL).some(c=>c.start.includes(k)||c.pool.includes(k)),cUse=k=>!clsK(k)||CL[G.cls].start.includes(k)||CL[G.cls].pool.includes(k);
+// 카드는 모든 직업 공용. 원작 출신 직업(CO)이 지금 직업과 같으면 직업 시너지: 디스트로이어 중력 코어 +1(집중·해방 카드 제외), 버서커 분노 +8
+const CO={w5:'dest',w8:'dest',w9:'dest',w14:'dest',d1:'dest',d2:'dest',d3:'dest',d4:'dest',d5:'dest',d6:'dest',d7:'dest',d8:'dest',d9:'dest',w2:'warrior',w10:'warrior',w11:'warrior'},syn=k=>!!k&&CO[k]===G.cls;
 const NP=['n1','n2','n4','n5','n6','a1','a2'];   // n3 파괴 폭탄: 전용 '파괴' 게이지 도입 전까지 비활성
 // 카드별 전용 이펙트 (없으면 피해/방어/회복 수치로 범용 이펙트)
 const FXC={k1:[['kslash','boss',0,{dy:20}]],k2:[['shup','mei',0,{dy:10}]],k3:[['shove','boss',0,{dy:20}]],k4:[['holy','boss',0,{dy:20}]],k5:[['judge','boss',0,{dy:20}]],k6:[['oath','mei',0,{dy:10}]],k7:[['smash','boss',0,{dy:20}],['quake','boss',.12,{dy:50}]],
@@ -1684,7 +1684,7 @@ function giveBook(w,n,L){const got={};for(let i=0;i<n;i++){const g=roll(w),ks=Ob
  Object.values(got).sort((a,b)=>b.g-a.g).forEach(({k,g,c})=>L.push(`${ico('eb'+g)} <b style="color:${GC[g]}">${GR[g]} 각인서</b> — ${RL[k].n} ×${c}`))}
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const pool=()=>[...CL[G.cls].pool,...NP];
+const pool=()=>[...new Set([...Object.values(CL).flatMap(c=>c.pool),...NP])];
 const gpick=(ex=[])=>{const P=pool().filter(k=>!ex.includes(k)),w=k=>GW[CD[k].g||1];let r=Math.random()*P.reduce((a,k)=>a+w(k),0);for(const k of P)if((r-=w(k))<0)return k;return P[P.length-1]};
 const gnm=k=>{const g=CD[k].g;return g==null?CD[k].n:`<b style="color:${GC[g]}">${CD[k].n}</b>`};
 const typ=d=>d.dmg?'atk':d.blk?'def':'skl';
@@ -1692,13 +1692,13 @@ const desc=d=>{if(d.dsc)return d.dsc;const p=[];if(d.pre&&d.vul)p.push(`취약 $
  if(d.hold)p.push('남기면 '+[d.hold.tm?`유혹 +${d.hold.tm}`:'',d.hold.b?`폭발 ${d.hold.b}`:'',d.hold.f?'빙결':''].filter(x=>x).join(' · '));if(d.ex&&!d.sp)p.push('소멸');return p.join(' · ')};
 const spK=d=>d.kw&&KW[d.kw]?d.kw:KW[d.n]?d.n:'임시';
 const gst=d=>d.g==null?'':` g g${d.g}`;
-const TYN={atk:'공격',def:'방어',skl:'스킬'};const cardH=(d,a,v,no,k)=>`<button class="card ${typ(d)}${d.sp?' sp':''}${d.su?' su':''}${no?' no':''}${gst(d)}" data-a="${a}" data-v="${v}"><span class="co">${d.c}</span><span class="nm">${d.n}</span>${d.sym&&!CI[k]?`<span class="cart sym s-${d.su||'b'}">${d.sym}</span>`:`<span class="cart">${ico(ci(k),48)}</span>`}<span class="ty">${TYN[typ(d)]}</span><span class="ds">${desc(d)}</span>${d.ctr?'<span class="tag c kw" data-kw="카운터">카운터</span>':''}${d.gc?'<span class="tag gc kw" data-kw="집중 스킬">집중</span>':''}${d.gr?'<span class="tag gr kw" data-kw="중력 해방">해방</span>':''}${d.tst?'<span class="tag c kw" data-kw="시간 정지">시간 정지</span>':''}${d.once?'<span class="tag c kw" data-kw="관문당 1번">1회</span>':''}${d.sp?`<span class="tag sp kw" data-kw="${spK(d)}">임시</span>`:''}</button>`;
+const TYN={atk:'공격',def:'방어',skl:'스킬'};const cardH=(d,a,v,no,k)=>`<button class="card ${typ(d)}${d.sp?' sp':''}${d.su?' su':''}${no?' no':''}${gst(d)}" data-a="${a}" data-v="${v}"><span class="co">${d.c}</span><span class="nm">${d.n}</span>${d.sym&&!CI[k]?`<span class="cart sym s-${d.su||'b'}">${d.sym}</span>`:`<span class="cart">${ico(ci(k),48)}</span>`}<span class="ty">${TYN[typ(d)]}</span><span class="ds">${desc(d)}</span>${d.ctr?'<span class="tag c kw" data-kw="카운터">카운터</span>':''}${d.gc?'<span class="tag gc kw" data-kw="집중 스킬">집중</span>':''}${d.gr?'<span class="tag gr kw" data-kw="중력 해방">해방</span>':''}${CO[k]?`<span class="tag cl${syn(k)?' on':''} kw" data-kw="직업 시너지">${CO[k]==='dest'?'디트':'버서커'}</span>`:''}${d.tst?'<span class="tag c kw" data-kw="시간 정지">시간 정지</span>':''}${d.once?'<span class="tag c kw" data-kw="관문당 1번">1회</span>':''}${d.sp?`<span class="tag sp kw" data-kw="${spK(d)}">임시</span>`:''}</button>`;
 let tt=0;function toast(t){const e=document.getElementById('toast');e.innerHTML=`<div class="toast">${t}</div>`;clearTimeout(tt);tt=setTimeout(()=>e.innerHTML='',1800)}
 function checkReset(){const k=keys();if(G.daily.k!==k.dk)G.daily={k:k.dk,ch:0,gd:0};if(G.weekly.k!==k.wk){G.weekly={k:k.wk,cl:{}};G.earn=0}}
 const PKN={atk:'공격',multi:'연타',ctr:'카운터',chg:'무력화',buff:'강화',weak:'약화'};
 // 공략을 숨기는 보스 기믹 설명 (KW 공용)
 const KWG='보스의 기믹이에요. 어떻게 넘길지는 직접 알아내야 해요.';
-const KW={'중력 코어':'디스트로이어 전용. 집중 카드를 쓰면 쌓이고(최대 3), 해방 카드를 쓰면 모두 소모해 그 카드를 강하게 해요.','집중 스킬':'중력 코어를 만들어요 (최대 3).','중력 해방':'중력 코어를 모두 소모해요. 코어 1개당 이 카드의 피해 +15% · 무력화 +15% (각인에 따라 더 커짐), 초중력 게이지도 더 차요.','분노의 망치':'해방 카드가 코어 1개당 주는 피해 +30% · 치명타 +12%. 초중력 2턴: 즉시 코어 3개, 주는 피해 +25%.','중력 수련':'해방 카드가 코어 1개당 주는 피해 +15% · 무력화 +30%. 초중력 3턴: 받는 피해 -40% · 주는 무력화 +50% · 매 턴 코어 +1. 초중력 중 볼텍스 그라비티(피해 12 · 무력화 30)로 마무리하면 초중력이 끝나요.','아드로핀':'공격력 +30% · 매 턴 최대 기력 +1. 턴이 끝날 때마다 1씩 줄어요.','폭주':'분노 게이지가 가득 차면 쓸 수 있어요. 고른 각인에 따라 효과가 달라져요.','광전사의 비기':'폭주 3턴: 주는 피해 +40% · 치명타 +20%. 폭주 중 피의 해방(피해 16 · 무력화 20)으로 마무리하면 폭주가 끝나요. 탈진 없음. 폭주 중엔 분노가 차지 않아요.','광기 각인':'폭주가 끝나지 않아요. 주는 피해 +25% · 받는 피해 -70%, 대신 최대 HP가 25%로 줄어요. 즉사 패턴은 그대로 맞아요.','레드 더스트':'공격력이 올라요. 턴이 끝날 때마다 1씩 줄어요.','관문당 1번':'관문마다 한 번만 쓸 수 있어요. 다음 관문에서는 다시 쓸 수 있어요. 레이드가 아닌 전투에서는 전투마다 한 번.','다운 게이지':'보스 공격에 맞으면 쌓여요. 100이 되면 넉백당해 다음 턴에 넘어져요. 공격을 방어로 다 막으면 절반만 쌓이고, 공격받지 않은 턴엔 20씩 줄어요.','넘어짐':'기력 0 · 받는 피해 +30% · 카드를 쓸 수 없어요. 기상기가 준비돼 있으면 손에 들어오는 기상기 카드로 바로 일어날 수 있어요(기력 회복). 없으면 그 턴은 행동 불가. 턴이 끝나면 일어나요.','기상기':'넘어졌을 때 바로 일어나는 기술. 한 번 쓰면 10턴 뒤에 다시 차요. 쓰지 않고 아껴 둘 수도 있어요.','다운 공격':'맞으면 다운 게이지가 올라요. 무력화 필요 100 · 카운터 가능 50 · 연타 30 · 일반 공격 25. 방어로 다 막으면 절반. 무력화나 카운터로 끊으면 쌓이지 않아요.','취약':'받는 피해 +20%. 턴이 끝날 때마다 1씩 줄어요.','쇠약':'주는 피해 -25%. 턴이 끝날 때마다 1씩 줄어요.',
+const KW={'직업 시너지':'카드는 어느 직업이든 쓸 수 있어요. 원작에서 지금 직업의 스킬인 카드(표시가 밝게 빛남)를 쓰면 보너스: 디스트로이어는 중력 코어 +1(집중·해방 카드 제외), 버서커는 분노 게이지 +8.','중력 코어':'디스트로이어 전용. 집중 카드를 쓰면 쌓이고(최대 3), 해방 카드를 쓰면 모두 소모해 그 카드를 강하게 해요.','집중 스킬':'중력 코어를 만들어요 (최대 3).','중력 해방':'중력 코어를 모두 소모해요. 코어 1개당 이 카드의 피해 +15% · 무력화 +15% (각인에 따라 더 커짐), 초중력 게이지도 더 차요.','분노의 망치':'해방 카드가 코어 1개당 주는 피해 +30% · 치명타 +12%. 초중력 2턴: 즉시 코어 3개, 주는 피해 +25%.','중력 수련':'해방 카드가 코어 1개당 주는 피해 +15% · 무력화 +30%. 초중력 3턴: 받는 피해 -40% · 주는 무력화 +50% · 매 턴 코어 +1. 초중력 중 볼텍스 그라비티(피해 12 · 무력화 30)로 마무리하면 초중력이 끝나요.','아드로핀':'공격력 +30% · 매 턴 최대 기력 +1. 턴이 끝날 때마다 1씩 줄어요.','폭주':'분노 게이지가 가득 차면 쓸 수 있어요. 고른 각인에 따라 효과가 달라져요.','광전사의 비기':'폭주 3턴: 주는 피해 +40% · 치명타 +20%. 폭주 중 피의 해방(피해 16 · 무력화 20)으로 마무리하면 폭주가 끝나요. 탈진 없음. 폭주 중엔 분노가 차지 않아요.','광기 각인':'폭주가 끝나지 않아요. 주는 피해 +25% · 받는 피해 -70%, 대신 최대 HP가 25%로 줄어요. 즉사 패턴은 그대로 맞아요.','레드 더스트':'공격력이 올라요. 턴이 끝날 때마다 1씩 줄어요.','관문당 1번':'관문마다 한 번만 쓸 수 있어요. 다음 관문에서는 다시 쓸 수 있어요. 레이드가 아닌 전투에서는 전투마다 한 번.','다운 게이지':'보스 공격에 맞으면 쌓여요. 100이 되면 넉백당해 다음 턴에 넘어져요. 공격을 방어로 다 막으면 절반만 쌓이고, 공격받지 않은 턴엔 20씩 줄어요.','넘어짐':'기력 0 · 받는 피해 +30% · 카드를 쓸 수 없어요. 기상기가 준비돼 있으면 손에 들어오는 기상기 카드로 바로 일어날 수 있어요(기력 회복). 없으면 그 턴은 행동 불가. 턴이 끝나면 일어나요.','기상기':'넘어졌을 때 바로 일어나는 기술. 한 번 쓰면 10턴 뒤에 다시 차요. 쓰지 않고 아껴 둘 수도 있어요.','다운 공격':'맞으면 다운 게이지가 올라요. 무력화 필요 100 · 카운터 가능 50 · 연타 30 · 일반 공격 25. 방어로 다 막으면 절반. 무력화나 카운터로 끊으면 쌓이지 않아요.','취약':'받는 피해 +20%. 턴이 끝날 때마다 1씩 줄어요.','쇠약':'주는 피해 -25%. 턴이 끝날 때마다 1씩 줄어요.',
  '출혈':'턴이 끝날 때 중첩×2 피해.',
  '빙결·공포':'다음 턴 기력 -1.','빙결':'다음 턴 기력 -1.',
  '로나운의 기운':'전멸기를 1회 막아 줘요.',
@@ -1799,7 +1799,7 @@ const bar=(p,label,right,col)=>`<div class="bar"><i style="width:${Math.max(0,Ma
 // ---------- 전투 ----------
 const BHP=2; // 보스(레이드 관문·페이즈, 가디언) 체력 배율
 function mk(d,mul=1,str=0){mul*=dv('bhp');return{...d,hp:Math.round(d.hp*mul),mx:Math.round(d.hp*mul),stg:d.sm,str:(d.str||0)+str,vul:0,stun:false,cted:false,pi:0,p2d:false,q:[...(d.q0||[])],forms:(d.forms||[]).map(o=>({...o})),ev:(d.ev||[]).map(o=>({...o})),arm:d.arm||0,armP:d.armP||.1,lt:d.lim||0}}
-function enter(enc){{const n={};G.deck=G.deck.filter(k=>CD[k]&&!CD[k].off&&cUse(k)&&(n[k]=(n[k]||0)+1)<=DL(k))}if(G.deck.length<10){toast('덱이 10장 이상이어야 합니다');tab='deck';render();return}
+function enter(enc){{const n={};G.deck=G.deck.filter(k=>CD[k]&&!CD[k].off&&(n[k]=(n[k]||0)+1)<=DL(k))}if(G.deck.length<10){toast('덱이 10장 이상이어야 합니다');tab='deck';render();return}
  const mh=maxHp();C={enc,wave:0,B:enc.en[0],draw:shuf([...G.deck]),hand:[],disc:[],en:3,blk:0,wu:0,weak:0,idg:0,log:[],fl:[],hp:mh,mh,quit:false,bl:0,ron:0,frz:0,mk:Math.random()<.5?'s':'m',wx:enc.en[0].wx||'',seed:0,tm:enc.rid==='r2'||enc.rid==='r3'?0:null,su:SU4[rnd(0,3)],pp:null,pk:null,burn:0,revN:0,mz:0,ds:enc.rid==='r8'?0:null,dsN:0,iw:0,nm:enc.en[0].gx==='nm'?0:null,kb:0,mw:0,dth:0,dark:0,tl:null,cf:null,tuy:0};
  log(`${C.B.n} 등장!`);C.enter=true;C.bdeal=true;startTurn();scr='fight';bgm(true);render();scrollTo(0,0)}
 const log=t=>{C.log.push(t);if(C.log.length>3)C.log.shift()};
@@ -1960,7 +1960,7 @@ function play(i){const d=CD[C.hand[i]];if(!d)return;if(C.stn&&!d.wup){toast(C.ha
  if(rd){lose(`${i+1}번째 카드를 냈다 — 붉은 카멘에게 베였습니다`);return}
  if(rf){const x=(d.dmg||0)*(d.hits||1)+(d.stg?8:0);C.hp=Math.max(0,C.hp-pdm(x));C.hit=true;C.fl.push(['반사!','']);fqP(['parry','mei',0]);log(`반격 자세에 반사됐다 — ${x} 피해`);if(C.hp<=0){lose('쓰러졌습니다');return}render();return}
  const gD=isD()&&d.gr&&!d.sp;if(gD){C.grU=C.grN=C.gc||0;C.grT=ideK();C.gc=0;if(C.grN)C.fl.push([`코어 ${C.grN} 해방`,'k'])}
- apply(d,pk_);if(gD&&C){C.grN=0;C.grT=''}if(!C)return;if(isD()&&d.gc)C.gc=Math.min(3,(C.gc||0)+d.gc);spSweep(d,pk_);if(C.pk&&C.pk.gaze&&d.dmg){C.frz=Math.max(C.frz||0,1);addTm(10);log('안개 속 쿠크의 눈길 — 공포! 광기 +10')}if(!d.wup&&!C.bz)C.idg=Math.min(100,C.idg+((d.dmg?14:9)+(gD?(C.grU||0)*6:0))*(1+ev('awake')/100));after()}
+ apply(d,pk_);if(gD&&C){C.grN=0;C.grT=''}if(!C)return;if(isD()&&(d.gc||syn(pk_)&&!d.gr))C.gc=Math.min(3,(C.gc||0)+(d.gc||1));spSweep(d,pk_);if(C.pk&&C.pk.gaze&&d.dmg){C.frz=Math.max(C.frz||0,1);addTm(10);log('안개 속 쿠크의 눈길 — 공포! 광기 +10')}if(!d.wup&&!C.bz)C.idg=Math.min(100,C.idg+((d.dmg?14:9)+(gD?(C.grU||0)*6:0)+(!isD()&&syn(pk_)?8:0))*(1+ev('awake')/100));after()}
 function ult(){if(C.stn)return;if(isD())return gUlt();if(C.bz){if(C.bzT!=='b')return;sfx('ult');fqP(['rage','boss',0,{dy:20}],['dbl','boss',.14,{dy:20}]);C.fl.push(['피의 해방!','']);log('피의 해방 — 폭주를 터뜨렸다! (탈진 없음)');apply({dmg:16,stg:20});if(!C)return;C.bz=0;C.bzT='';C.bzF=Date.now();after();return}
  if(C.idg<100)return;C.idg=0;const t=G.ide==='bigi'?'b':'m';C.bzT=t;C.bzF=Date.now();sfx('ult');fqP(['rage','mei',0,{}],['rage','mei',.16,{}]);C.fl.push(['폭주!','']);
  if(t==='b'){C.bz=3;log('폭주 — 3턴 동안 주는 피해 +40%, 치명타 +20%')}else{C.bz=1;C.mh=Math.max(1,Math.ceil(C.mh*.25));C.hp=Math.min(C.hp,C.mh);log('광기 — 폭주가 끝나지 않는다! 최대 HP 25% · 주는 피해 +25% · 받는 피해 -70%')}after()}
@@ -2060,7 +2060,7 @@ function homeH(){const c=CL[G.cls],k=keys(),dl=2-G.daily.ch+1-G.daily.gd,rd=RAID
  <div class="box"><h2>플레이 방법</h2><div class="dim">일일 숙제·레이드에서 장비와 재료를 모으세요. 부위(슬롯)를 재련하면 아이템 레벨이 오르고, 좋은 등급·품질 장비는 실제 능력치(전투력)를 올립니다. 입장 레벨이 되면 주간 레이드에 들어가 큰 골드와 카드, 높은 등급 각인서를 얻으세요. 각인서는 각인 탭에서 읽어 각인을 올리고, 최대 5종까지 장착해요. 전투 중 <span class="tag c">카운터 가능</span> 패턴엔 카운터 카드를, <span class="tag o">무력화 필요</span> 패턴엔 그 턴 안에 무력화 게이지를 비우세요.</div></div>`}
 function ideDH(){const o=[['rh','분노의 망치','코어를 모아 한 방','해방 카드가 소모한 코어 1개당 주는 피해 +30% · 치명타 +12%. 초중력 2턴: 즉시 코어 3개, 주는 피해 +25%.'],['gt','중력 수련','버티며 무너뜨리기','해방 카드가 소모한 코어 1개당 주는 피해 +15% · 무력화 +30%. 초중력 3턴: 받는 피해 -40%, 주는 무력화 +50%, 매 턴 코어 +1. 볼텍스 그라비티(피해 12 · 무력화 30)로 마무리.']],c=ideK();
  return `<div class="box"><h2>직업 각인 <small class="dim" style="font-size:12px">초중력 게이지가 차면 초중력</small></h2><div class="ides gv">${o.map(([k,n,t,d])=>`<button class="ide ${k}${c===k?' on':''}" data-a="ide" data-v="${k}" aria-pressed="${c===k}"><b>${n}</b><small>${t}</small><span>${d}</span></button>`).join('')}</div></div>`}
-function clsH(){return `<div class="box"><h2>직업 <small class="dim" style="font-size:12px">바꿔도 장비·각인·카드는 그대로, 덱은 직업마다 따로</small></h2><div class="ides cls">${Object.entries(CL).map(([k,c])=>`<button class="ide${G.cls===k?' on':''}" data-a="cls" data-v="${k}" aria-pressed="${G.cls===k}">${img(k)}<b>${c.n}</b><span>${c.d}</span></button>`).join('')}</div></div>`}
+function clsH(){return `<div class="box"><h2>직업 <small class="dim" style="font-size:12px">카드는 공용, 자기 직업 카드는 시너지 · 덱은 직업마다 따로</small></h2><div class="ides cls">${Object.entries(CL).map(([k,c])=>`<button class="ide${G.cls===k?' on':''}" data-a="cls" data-v="${k}" aria-pressed="${G.cls===k}">${img(k)}<b>${c.n}</b><span>${c.d}</span></button>`).join('')}</div></div>`}
 function ideH(){if(isD())return ideDH();const o=[['bigi','광전사의 비기','짧고 굵게','폭주 3턴 동안 주는 피해 +40% · 치명타 +20%. 마지막엔 피의 해방(피해 16 · 무력화 20)으로 터뜨려요. 탈진 없음.'],['mad','광기','끝나지 않는 폭주','폭주가 영구 지속. 주는 피해 +25% · 받는 피해 -70%, 대신 최대 HP 25%.']];
  return `<div class="box"><h2>직업 각인 <small class="dim" style="font-size:12px">분노 게이지가 차면 폭주</small></h2><div class="ides">${o.map(([k,n,t,d])=>`<button class="ide ${k}${G.ide===k?' on':''}" data-a="ide" data-v="${k}" aria-pressed="${G.ide===k}"><b>${n}</b><small>${t}</small><span>${d}</span></button>`).join('')}</div></div>`}
 function dailyH(){const t=tier();return `<div class="box"><h2>일일 숙제 · 티어 ${t}</h2><div class="dim">레벨에 따라 티어가 오르고 적과 보상이 강해집니다. 패배하면 횟수가 차감되지 않아요.</div></div>
@@ -2090,14 +2090,14 @@ function refH(){const k=SLN[rsel]?rsel:'w',n=G.hl[k],it=G.eq[k],c=cost(n,k),m=k=
 // 덱 편성: 왼쪽(모바일은 위) 큰 카드 상세 + 덱 16칸 그리드 + 보유 카드 그리드. 칸을 누르면 상세에 띄우고 거기서 넣기/빼기
 let dsel=null,dflt='all',dnew=null;const TN={atk:'공격',def:'방어',skl:'기술'};
 function deckH(){const so=(a,b)=>CD[a].c-CD[b].c||typ(CD[a]).localeCompare(typ(CD[b]))||CD[a].n.localeCompare(CD[b].n);
- const ks=ownK().filter(cUse).sort(so),D=G.deck.filter(k=>CD[k]).sort(so),L=D.length,cnt=k=>D.filter(z=>z===k).length;
+ const ks=ownK().sort(so),D=G.deck.filter(k=>CD[k]).sort(so),L=D.length,cnt=k=>D.filter(z=>z===k).length;
  if(!dsel||!ks.includes(dsel))dsel=D[0]||ks[0];
  const art=(k,s)=>{const d=CD[k];return d.sym&&!CI[k]?`<i class="dsy s-${d.su||'b'}">${d.sym}</i>`:ico(ci(k),s)};
  const crv=[0,1,2,3].map(c=>D.filter(k=>c<3?CD[k].c===c:CD[k].c>=3).length),cm=Math.max(4,...crv),tc={atk:0,def:0,skl:0};D.forEach(k=>tc[typ(CD[k])]++);
  let det='<div class="dim">보유한 카드가 없습니다.</div>';
  if(dsel){const d=CD[dsel],n=cnt(dsel),lim=Math.min(G.cards[dsel],DL(dsel)),t=typ(d);
   det=`<div class="dprev card ${t}${d.su?' su':''}"><span class="co">${d.c}</span>${art(dsel,48)}</div>
-  <div class="dinf"><b class="dnm">${d.n}</b><div class="row" style="gap:4px;margin:2px 0">${d.g!=null?`<span class="tag gtg g${d.g}">${GR[d.g]}</span>`:''}<span class="tag dty ${t}">${TN[t]}</span>${d.ctr?kw('카운터','카운터','tag c'):''}${DL(dsel)<4?`<span class="tag">덱 ${DL(dsel)}장 제한</span>`:''}</div><div class="ds">${desc(d)}</div></div>
+  <div class="dinf"><b class="dnm">${d.n}</b><div class="row" style="gap:4px;margin:2px 0">${d.g!=null?`<span class="tag gtg g${d.g}">${GR[d.g]}</span>`:''}<span class="tag dty ${t}">${TN[t]}</span>${d.ctr?kw('카운터','카운터','tag c'):''}${d.gc?kw('집중 스킬','집중','tag gc'):''}${d.gr?kw('중력 해방','해방','tag gr'):''}${CO[dsel]?kw('직업 시너지',CO[dsel]==='dest'?'디트':'버서커','tag cl'+(syn(dsel)?' on':'')):''}${DL(dsel)<4?`<span class="tag">덱 ${DL(dsel)}장 제한</span>`:''}</div><div class="ds">${desc(d)}</div></div>
   <div class="dq"><button data-a="dm" data-v="${dsel}" ${n?'':'disabled'}>− 빼기</button><span class="dn"><b>${n}</b>/${lim}<small>보유 ${G.cards[dsel]}</small></span><button class="gold" data-a="dp" data-v="${dsel}" ${n<lim&&L<16?'':'disabled'}>+ 넣기</button></div>`}
  const nwI=dnew?D.lastIndexOf(dnew):-1;dnew=null;
  const deck=D.map((k,i)=>`<button class="dt ${typ(CD[k])}${k===dsel?' on':''}${i===nwI?' nw':''}${gst(CD[k])}" data-a="dsel" data-v="${k}" aria-label="${CD[k].n}"><span class="dc">${CD[k].c}</span>${art(k,48)}</button>`).join('')+Array.from({length:16-L},(_,i)=>`<i class="dt e${L+i<10?' req':''}"></i>`).join('');
@@ -2293,7 +2293,7 @@ function act(b){const a=b.dataset.a,v=b.dataset.v;ac();
  else if(a==='tab'){tab=v;conf=false;nmEd=false;scrollTo(0,0)}
  else if(a==='nmed'){nmEd=true;render();const i=document.getElementById('nmi');if(i){i.focus();i.select()}return}
  else if(a==='nmno')nmEd=false;
- else if(a==='cls'){if(CL[v]&&G.cls!==v){const dk=G.dks=G.dks||{};dk[G.cls]=[...G.deck];G.cls=v;CL[v].start.forEach(k=>{const n=CL[v].start.filter(z=>z===k).length;if((G.cards[k]||0)<n)G.cards[k]=n});G.deck=(dk[v]||CL[v].start).filter(k=>CD[k]&&cUse(k));if(G.deck.length<10)G.deck=[...CL[v].start];save();toast(`${CL[v].n}로 바꿨어요`)}}
+ else if(a==='cls'){if(CL[v]&&G.cls!==v){const dk=G.dks=G.dks||{};dk[G.cls]=[...G.deck];G.cls=v;CL[v].start.forEach(k=>{const n=CL[v].start.filter(z=>z===k).length;if((G.cards[k]||0)<n)G.cards[k]=n});G.deck=(dk[v]||CL[v].start).filter(k=>CD[k]);if(G.deck.length<10)G.deck=[...CL[v].start];save();toast(`${CL[v].n}로 바꿨어요`)}}
  else if(a==='ide'){const dI=v==='rh'||v==='gt';if(IDE[v]&&dI===isD()&&ideK()!==v){if(dI)G.ideD=v;else G.ide=v;save();toast(`${IDE[v][0].replace(' 각인','')} 각인을 골랐어요`)}}
  else if(a==='nmsave'){const i=document.getElementById('nmi'),n=cleanNm(i&&i.value);if(!n){toast('이름을 입력해 주세요');return}if(n!==G.nm){G.nm=n;save();toast('이름을 바꿨어요')}nmEd=false}
  else if(a==='rks'){if(rkS!==v){rkS=v==='lv'?'lv':'cp';rk=null}}
