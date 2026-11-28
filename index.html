@@ -545,10 +545,10 @@ const RAIDS=[
  {ttl:'만월, 여명 속으로 사라질',n:'어둠군단장 카멘',spr:'kmn2',req:1625,lines:60,hp:1130,sm:130,gold:3600,str:5,d:'어둠군단장 카멘의 마지막 모습.',
   pat:[X(A('어둠검',23),{mw:1}),M('검무',8,4),X(K('어둠 분신',34),{dth:1}),A('해방된 어둠',20),G_('제노사이드',78)],
   ev:[{at:.5,b:'어둠의 견제',m:'30줄 — 어둠의 견제!',q:[X(G_('어둠 방어막',0),{wipe:1,shb:38})]}],
-  add:[{n:'별을 제패한 자, 카멘',spr:'kmn2',lines:40,hp:880,sm:140,str:6,q0:[X(U('별의 심판 준비',0),{wind:1}),X(G_('별의 심판',0),{wipe:1,shb:250})],intro:'별을 제패한 자, 카멘! 별의 심판을 준비한다 — 보호막을 깨뜨려 끊어내세요',
+  add:[{n:'별을 제패한 자, 카멘',spr:'kmn2',mu:'r9s',lines:40,hp:880,sm:140,str:6,q0:[X(U('별의 심판 준비',0),{wind:1}),X(G_('별의 심판',0),{wipe:1,shb:250})],intro:'별을 제패한 자, 카멘! 별의 심판을 준비한다 — 보호막을 깨뜨려 끊어내세요',
    pat:[A('거짓된 빛',26),M('별의 검무',8,4),A('어둠의 대검',24),X(A('그림자의 시간',12),{dk:1})],
    ev:[{at:.9,b:'격돌',m:'격돌!',q:[X(A('격돌',38),{gd:3,gl:5,dth:1})]}]},
-   {n:'이클립스, 카멘',spr:'kmn2',lines:30,hp:760,sm:140,str:6,intro:'이클립스 — 카멘이 점점 강해진다!',
+   {n:'이클립스, 카멘',spr:'kmn2',mu:'r9e',lines:30,hp:760,sm:140,str:6,intro:'이클립스 — 카멘이 점점 강해진다!',
    pat:[U('이클립스',3),A('일식의 빛',22),X(K('연속 돌진',36),{dth:1}),M('일식의 참격',8,4),U('이클립스',3),G_('어둠의 해일',84)]}]}]},
 {id:'r4',off:1,n:'썩은 뿌리의 정원',boss:'모르베아',spr:'mor',req:1490,gates:[
  {hp:330,sm:95,gold:1200,pat:[A('가시 덩굴',14),M('포자 탄',5,4),K('뿌리 휘감기',24),W('부식 포자',2),G_('포자 폭발',56),U('개화',3)]},
@@ -1389,6 +1389,7 @@ function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)
 function tone(f,d,ty='square',v=.06,to=0,dl=0){if(!sOn)return;const a=ac();if(!a)return;const t=a.currentTime+dl,o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 let NB=null;function noise(d,v=.1,dl=0){if(!sOn)return;const a=ac();if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*.5,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
  const t=a.currentTime+dl,s=a.createBufferSource(),g=a.createGain();s.buffer=NB;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g).connect(a.destination);s.start(t);s.stop(t+d)}
+function pad(f,d,v,dl=0){if(!sOn)return;const a=ac();if(!a)return;const t=a.currentTime+dl,o=a.createOscillator(),g=a.createGain(),at=Math.min(.4,d*.3);o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.setValueAtTime(v,t+d-at);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 const seq=(ns,st=.08,ty='square',v=.06)=>ns.forEach((f,i)=>f&&tone(f,st*1.4,ty,v,0,i*st));
 const SFX={click:()=>tone(660,.05,'square',.03),deal:d=>tone(520,.04,'triangle',.04,0,d),card:()=>{tone(440,.05,'square',.04);tone(880,.06,'square',.04,0,.04)},
  hit:d=>{noise(.1,.12,d);tone(200,.1,'square',.06,70,d)},block:()=>tone(300,.12,'triangle',.08,600),hurt:()=>{noise(.22,.18);tone(140,.25,'sawtooth',.08,45)},
@@ -1399,6 +1400,7 @@ const sfx=(k,a)=>{try{SFX[k](a||0)}catch(e){}};
 // 전투 배경음: SONG()이 곡을 칸 단위로 펼침. 곡마다 템포(ms/칸)·리드 음색(w)·음량(v)·마디 길이(bar, 기본 8칸)·베이스 패턴(bp: R 근음, 3 3도, 5 5도, O 옥타브, . 쉼)·
 // 아르페지오 패턴(ap: 0~3 = 코드 구성음, 조용한 삼각파)·드럼(d, dd로 구간별 교체: k 킥, s 스네어, h 하이햇, 킥·스네어가 있는 구간은 끝 3칸이 스네어 필인)·구간(S: [코드(마디당 하나), 멜로디(음이름, . 쉼, - 앞 음 늘임, | 마디 표시)])·순서(o).
 // 곡 하나가 6~8구간(약 26~40초)을 돌고 처음으로. 카오스 던전은 BGD, 가디언·레이드는 BGB에서 직전과 다른 곡을 무작위로, 보스 전용 테마는 BGS
+// 추가 옵션: pd 패드(마디 첫 칸에 코드 사인파), dw/dv 리드 옥타브 아래 겹침, bw/bv 베이스 음색·음량. 드럼 t 톰, c 크래시
 const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11},MF=n=>440*2**((n-69)/12),
  MI=s=>{const m=/^([A-G][#b]?)(\d)$/.exec(s);return m?12*(+m[2]+1)+PC[m[1]]:0},
  CHD=s=>{const m=/^([A-G][#b]?)(m|dim|sus)?(7)?$/.exec(s),r=PC[m[1]],q=m[2],iv=q==='m'?[0,3,7]:q==='dim'?[0,3,6]:q==='sus'?[0,5,7]:[0,4,7];iv.push(m[3]?10:12);return{r,iv}};
@@ -1408,8 +1410,9 @@ function SONG(o){const bar=o.bar||8,st=[];
   for(let i=0;i<n;i++){const c=ch[(i/bar)|0],j=i%bar,t=mt[i]||'.';let h=0;if(t!=='.'&&t!=='-'){h=1;while(mt[i+h]==='-')h++}
    const bc=(o.bp||'R.......')[j],bx={R:0,'3':1,'5':2,O:3}[bc];let bn=0;if(bx!=null){bn=36+c.r+(bc==='O'?12:c.iv[bx]);if(bn<40)bn+=12}
    const ac=(o.ap||'')[j],an=ac>='0'&&ac<='3'?60+c.r+c.iv[+ac]:0;
-   st.push([h?MF(MI(t)):0,h,bn?MF(bn):0,an?MF(an):0,fill&&i>=n-3?'s':dr[i%dr.length]])}}
- return{ms:o.ms,w:o.w||'square',v:o.v||.022,av:o.av||.018,st}}
+   const pc=o.pd&&j===0?c.iv.slice(0,3).map(x=>{let p=60+c.r+x;if(p>67)p-=12;return MF(p)}):0;
+   st.push([h?MF(MI(t)):0,h,bn?MF(bn):0,an?MF(an):0,fill&&i>=n-3?'s':dr[i%dr.length],pc])}}
+ return{ms:o.ms,w:o.w||'square',v:o.v||.022,av:o.av||.018,st,bar,pd:o.pd||0,dw:o.dw||0,dv:o.dv||.008,bw:o.bw||'triangle',bv:o.bv||.06}}
 const BGD=[
  SONG({ms:150,w:'square',bp:'R.R.5.R.',d:'k.h.s.h.',dd:{C:'....h...'},o:'A A2 B A2 C B A2',S:{ // 모험: 경쾌한 단조
   A:['Am F C G','A4 - C5 . E5 - D5 C5 | A4 - - . F4 . A4 C5 | E5 - G5 . E5 D5 C5 . | D5 - - . B4 . G4 .'],
@@ -1443,42 +1446,140 @@ const BGB=[
   A2:['Cm Ab Fm G','C5 D#5 G5 . C6 . G5 D#5 | G#5 . C6 . D#6 . C6 G#5 | F5 . G#5 . C6 . G#5 F5 | G5 - - - B5 - D6 -'],
   B:['Ab Bb Gm Cm','C6 - - . G#5 . D#5 . | D6 - - . A#5 . F5 . | D6 - A#5 . G5 . A#5 D6 | C6 - - - - . . .'],
   C:['Fm Cm Ab G','F5 - G#5 - C6 - - . | G5 - C6 - D#6 - - . | G#5 . G5 . F5 . D#5 . | D5 - - - B4 - - -']}})];
-// 보스 전용 테마: 가디언(gd)·레이드 id별. 없으면 BGB에서 무작위
+// 보스 전용 테마: 가디언(gd)·레이드는 관문 순서대로 배열(BGS[rid][gi]). 페이즈(add)에 mu 키가 있으면 그 페이즈에 들어설 때 BGS[mu]로 바꿈. 없으면 BGB에서 무작위
+// 카멘 테마 소절(KS): 3관(상현)·4관(만월)·이클립스가 같은 동기를 편곡만 달리해 씀
+const KS={
+ I:['Cm Ab Fm G','C5 - - - - - - - | C5 - - - D#5 - - - | F5 - - - G#5 - - - | G5 - - - B4 - D5 -'],
+ A:['Cm Ab Bb G','C5 . G5 . G#5 - G5 . | D#5 - C5 . G#4 - - . | A#4 . F5 . G5 - F5 . | D5 - - - B4 - - .'],
+ A2:['Cm Ab Fm G','C5 . G5 . G#5 - G5 . | C6 - G#5 . D#5 - - . | F5 . G#5 . C6 - D6 . | B5 - - - G5 - D5 -'],
+ B:['Ab Bb Cm Cm','D#6 - - . C6 . G#5 . | F6 - - . D6 . A#5 . | G6 - F6 - D#6 - D6 - | C6 - - - - . . .'],
+ C:['Fm Cm Db G','G#5 - G5 - F5 - C5 . | D#5 - D5 - C5 - G4 . | F5 - G#5 - C#6 - C6 - | B5 - - - D6 - F6 -'],
+ D:['Ab Fm Db G','C5 - - - - - - - | C5 - - - - - - - | C#5 - - - - - - - | B4 - - - D5 - G5 -']};
 const BGS={
  gd:SONG({ms:135,w:'triangle',v:.035,bp:'R...5...',ap:'0.2.3.2.',d:'k.h.skh.',dd:{C:'....h...'},o:'A A2 B A C B A2',S:{ // 서리송곳니: 얼음
   A:['Bm G Em F#','B5 . F#5 . D5 . F#5 . | B5 . C#6 . D6 . C#6 . | B5 . G5 . E5 . G5 . | A#5 . C#6 . F#6 - - .'],
   A2:['Bm G A F#','B5 . F#5 . D5 . F#5 . | B5 . C#6 . D6 . E6 . | C#6 - A5 . E5 . A5 . | F#5 - - - A#5 - - -'],
   B:['G D A Bm','D6 - - . B5 . G5 . | A5 - - . F#5 . D5 . | E5 - F#5 - G5 - A5 - | F#5 - - - - . . .'],
   C:['Em Bm Em F#','G5 - - - E5 - - - | F#5 - - - D5 - - - | G5 - A5 - B5 - - - | A#5 - - - C#6 - - -']}}),
- r1:BGB[0], // 발탄: 몰아붙이는 짐승
- r2:SONG({ms:145,w:'square',bp:'R..R5..R',d:'k..sk.s.',dd:{C:'k......s'},o:'A A2 B A C B A2',S:{ // 비아키스: 욕망
+ a2:[
+  SONG({ms:140,w:'triangle',v:.034,pd:.011,bp:'R...5.R.',ap:'0.1.2.1.',d:'k.h.s.h.',o:'A A2 B A2 C B A',S:{ // 1관 아르고스: 해와 달의 표식, 숲의 거대한 짐승
+   A:['Dm C Dm Am','D5 - A4 . D5 E5 F5 . | E5 - C5 . G4 - - . | F5 - E5 D5 A5 - - . | E5 - - . C5 . A4 .'],
+   A2:['Dm C Bb A','D5 - A4 . D5 E5 F5 . | G5 - E5 . C5 - - . | D5 - F5 . A#5 - A5 G5 | A5 - - - C#5 - E5 .'],
+   B:['F C G Dm','A5 - - . F5 . C5 . | G5 - - . E5 . C5 . | B5 - A5 . G5 . D5 . | F5 - - - D5 - - .'],
+   C:['Bb C Dm Dm','D6 . C6 . A#5 - F5 . | E5 . G5 . C6 - - . | A5 - G5 - F5 - E5 - | D5 - - - - . . .']}}),
+  SONG({ms:130,w:'square',v:.02,bp:'R.5.R.5.',ap:'..2...1.',d:'k.hhs.h.',dd:{M:'....h..h',M2:'....h..h'},o:'S S2 M M2 S B M2 S2',S:{ // 2관: 해의 영역(밝은 장조)과 달의 영역(차가운 단조)이 번갈아
+   S:['E B C#m A','B4 . E5 . G#5 - B5 . | A5 . G#5 . F#5 - D#5 . | E5 . G#5 . C#6 - B5 A5 | A5 - - . C#5 . E5 .'],
+   S2:['E B A B','B4 . E5 . G#5 - B5 . | D#6 - C#6 . B5 - F#5 . | E5 - F#5 - A5 - C#6 - | B5 - - - D#5 - F#5 .'],
+   M:['Em C Am B','G5 - - - B5 - - - | E6 - - - C6 - - . | A5 - - - E5 - C5 - | B4 - - - D#5 - - -'],
+   M2:['Em D C B','E5 - G5 - B5 - - . | A5 - F#5 - D5 - - . | E5 - G5 - C6 - B5 - | B5 - - - - . . .'],
+   B:['C D B Em','C6 . B5 . G5 . E5 . | D6 . C6 . A5 . F#5 . | D#6 - - . B5 . F#5 . | E5 - - - G5 - B5 .']}}),
+  SONG({ms:135,w:'triangle',v:.034,pd:.011,bp:'R..R5...',ap:'0.1.2.3.',d:'k.h.s.hh',dd:{N:'k...s...',N2:'k...s...'},o:'D D2 W D N W N2 D2',S:{ // 3관: 낮 → 새벽 → 밤으로 저무는 하늘
+   D:['A E F#m D','C#5 - E5 . A5 - - . | G#5 - E5 . B4 - - . | A5 - C#6 . F#5 - E5 . | D5 - F#5 - A5 - - .'],
+   D2:['A E D E','C#5 - E5 . A5 - - . | B5 - G#5 . E5 - - . | F#5 - A5 . D6 - C#6 . | B5 - - - G#5 - - .'],
+   W:['F#m D A C#','A5 - - . F#5 . C#5 . | D5 - F#5 - A5 - - . | E5 - - . C#6 . A5 . | G#5 - - - F5 - - .'],
+   N:['F#m Bm C#m C#','F#4 - - - A4 - C#5 - | D5 - - - B4 - F#4 - | E5 - - - C#5 - G#4 - | F5 - - - G#4 - - -'],
+   N2:['Bm D C# F#m','B5 - A5 - F#5 - D5 - | F#5 - - . A5 . D6 . | C#6 - B5 - G#5 - F5 - | F#5 - - - - . . .']}})],
+ r1:[
+  SONG({ms:115,w:'sawtooth',v:.017,bar:6,bp:'R..5..',d:'k.tk.s',o:'A A2 B A C B A2',S:{ // 1관 검은 산의 포식자: 6/8로 몰아치는 사냥
+   A:['Gm Gm Eb D','G4 . A#4 D5 - . | G5 - F5 D5 . . | D#5 . D5 C5 - A#4 | A4 - - F#4 . .'],
+   A2:['Gm F Eb D','G4 . A#4 D5 - . | F5 - G5 A5 . . | G5 . F5 D#5 - D5 | D5 - - - . .'],
+   B:['Cm Gm Ab D','C5 . D#5 G5 - . | D5 . G5 A#5 - . | C6 - A#5 G#5 . G5 | F#5 - - A5 - .'],
+   C:['Eb F Gm Gm','G5 - - A#5 - . | A5 - - C6 - . | D6 . C6 A#5 . A5 | G5 - - - . .']}}),
+  SONG({ms:125,w:'sawtooth',v:.018,dw:'square',dv:.007,bp:'R.RR.RO.',d:'k.k.s..hk.k.s.ss',dd:{C:'k...s...k...c...'},o:'A A2 B A C B A2',S:{ // 2관 마수군단장 발탄: 전장을 짓밟는 무거운 행진
+   A:['Dm Dm Bb A','D5 . D5 . F5 - E5 D5 | A5 - - . G5 F5 E5 . | F5 . F5 . D5 - A#4 . | A4 - - - C#5 - E5 .'],
+   A2:['Dm C Bb A','D5 . D5 . F5 - E5 D5 | E5 . G5 . C6 - A#5 A5 | A#5 - A5 G5 F5 - D5 . | E5 - - - C#5 - - -'],
+   B:['Gm Dm Eb A','G5 - - . A#5 . D6 . | A5 - - . F5 . D5 . | G5 - A#5 - D#6 - D6 C6 | C#6 - - - A5 - - -'],
+   C:['Bb C Dm Dm','D6 - - D6 C6 - A#5 - | C6 - - C6 A#5 - A5 - | A5 - D6 - F6 - E6 - | D6 - - - - . . .']}})],
+ r2:[
+  SONG({ms:145,w:'square',bp:'R..R5..R',d:'k..sk.s.',dd:{C:'k......s'},o:'A A2 B A C B A2',S:{ // 비아키스: 욕망
   A:['Fm Db Eb C','F5 . G#5 . C6 . A#5 G#5 | G5 . . . F5 . D#5 . | F5 . G#5 . C#6 . C6 A#5 | C6 . . . E5 . G5 .'],
   A2:['Fm Db Eb C','F5 . G#5 . C6 . A#5 G#5 | G#5 . F5 . C#5 . F5 . | G5 . A#5 . D#6 . C#6 C6 | C6 - - - - . . .'],
   B:['Bbm Fm Db C','C#6 - C6 - A#5 - F5 . | C6 - A#5 - G#5 - F5 . | F5 - G#5 - C#6 - F6 - | E6 - - - C6 - G5 -'],
-  C:['Db Eb Fm Fm','F5 - - - G#5 - - - | G5 - - - A#5 - - - | C6 - - - G#5 - F5 - | F5 - - - - . . .']}}),
- r3:SONG({ms:115,w:'square',v:.02,bar:6,bp:'R.5.5.',d:'k.s.s.',o:'A A B A C A',S:{ // 쿠크세이튼: 광기의 서커스 왈츠
+  C:['Db Eb Fm Fm','F5 - - - G#5 - - - | G5 - - - A#5 - - - | C6 - - - G#5 - F5 - | F5 - - - - . . .']}}), // 1관 욕망의 탐식자: 쾌락의 정원
+  SONG({ms:160,w:'square',v:.016,dw:'triangle',dv:.012,pd:.013,bp:'R...5...',ap:'0..1..2.',d:'k.......s.......',dd:{C:'k...k...'},o:'A A2 B A C B A2',S:{ // 2관 순결한 숭배자의 제단: 뒤틀린 성가(오르간)
+   A:['Bm Em F# Bm','B4 - - - F#5 - - - | G5 - F#5 - E5 - - . | F#5 - E5 - D5 - C#5 - | B4 - - - - . . .'],
+   A2:['Bm G Em F#','D5 - - - F#5 - B5 - | B5 - A5 - G5 - - . | G5 - F#5 - E5 - G5 - | A#5 - - - C#6 - - -'],
+   B:['G D Em F#','D6 - - . B5 . G5 . | A5 - - . F#5 . D5 . | E5 - G5 - B5 - A#5 - | F#5 - - - - . . .'],
+   C:['Em Bm C# F#','G5 - - - E5 - - - | F#5 - - - D5 - - - | G#5 - - - F5 - - - | F#5 - - - A#5 - C#6 -']}})],
+ r3:[
+  SONG({ms:125,w:'square',v:.02,bp:'R.5.R.5.',d:'k.s.k.s.',o:'A A2 B A C A2',S:{ // 1관 세이튼: 막을 올리는 음산한 서커스 행진
+   A:['Am E Am E','E5 . D#5 . E5 . C5 . | B4 . A#4 . B4 . G#4 . | A4 . C5 . E5 . A5 . | G#5 - - - E5 . . .'],
+   A2:['Am Dm E Am','E5 . D#5 . E5 . C5 . | D5 . C#5 . D5 . F5 . | E5 . D5 . C5 . B4 . | A4 - - - - . . .'],
+   B:['F C Dm E','A5 G#5 A5 . F5 . C5 . | G5 F#5 G5 . E5 . C5 . | F5 E5 F5 . D5 . A4 . | B4 - - - G#4 - - .'],
+   C:['Dm Am B7 E','F5 - - . D5 . A4 . | E5 - - . C5 . A4 . | D#5 . F#5 . A5 . B5 . | G#5 - - - B5 - - -']}}),
+  SONG({ms:135,w:'triangle',v:.04,bar:6,bp:'R.....',ap:'..1.2.',d:'....h.',o:'A A2 B A C A2',S:{ // 2관 쿠크: 고장 난 오르골 같은 인형의 무대
+   A:['C G Am Em','E6 - D6 C6 G5 . | D6 - C6 B5 G5 . | C6 - E6 A6 - G6 | G6 - - E6 . .'],
+   A2:['F C G C','F6 - E6 D6 C6 . | E6 - D6 C6 G5 . | B5 - D6 G6 - F6 | E6 - - - . .'],
+   B:['Am E Am E','A5 - C6 E6 - D#6 | E6 - - B5 . . | C6 - A5 E5 - D#5 | E5 - - - . .'],
+   C:['Dm G7 C C','D6 . F6 . A6 - | B5 . D6 . F6 - | E6 - G6 - C7 - | C7 - - - . .']}}),
+  SONG({ms:115,w:'square',v:.02,bar:6,bp:'R.5.5.',d:'k.s.s.',o:'A A B A C A',S:{ // 쿠크세이튼: 광기의 서커스 왈츠
   A:['Em B7 Em B7 Em Am B7 Em','E5 D#5 E5 . B4 . | C5 - B4 . A4 . | G4 . B4 . E5 . | F#5 - - . D#5 . | E5 D#5 E5 . G5 . | A5 - G5 . F#5 E5 | D#5 . F#5 . B5 . | E5 - - . . .'],
   B:['Am Em B7 Em Am Em F# B7','A5 G#5 A5 . E5 . | G5 F#5 G5 . E5 . | F#5 . A5 . D#5 . | E5 - - . B4 . | C6 B5 C6 . A5 . | B5 - G5 . E5 . | A#5 . C#6 . F#5 . | B5 - - - - .'],
-  C:['C G Am Em C D B7 B7','G5 . E5 . C5 . | D5 . B4 . G4 . | A4 . C5 . E5 . | G5 - - . E5 . | E5 . G5 . C6 . | F#5 . A5 . D6 . | D#6 - - . B5 . | A5 - F#5 - D#5 .']}}),
- r7:SONG({ms:175,w:'triangle',v:.035,bp:'R.......',ap:'0.1.2.3.',d:'....h.....h..s..',dd:{C:'........'},o:'A A2 B A C B A2',S:{ // 아브렐슈드: 꿈
+  C:['C G Am Em C D B7 B7','G5 . E5 . C5 . | D5 . B4 . G4 . | A4 . C5 . E5 . | G5 - - . E5 . | E5 . G5 . C6 . | F#5 . A5 . D6 . | D#6 - - . B5 . | A5 - F#5 - D#5 .']}})], // 3관 쿠크세이튼: 광기의 서커스 왈츠
+ r7:[
+  SONG({ms:100,w:'square',v:.018,bp:'R...R...',d:'k.h.s.h.k.hhs.h.',o:'A A2 B A C B A2',S:{ // 에튀드 : 엇갈린 밤 (게헤나) — 쉬지 않고 달리는 연습곡
+   A:['Dm A Dm A','D5 F5 A5 F5 D5 F5 A5 D6 | C#6 A5 E5 A5 C#5 E5 A5 C#6 | D6 A5 F5 A5 D6 E6 F6 D6 | C#6 - - - A5 - - -'],
+   A2:['Dm Gm A Dm','D5 F5 A5 F5 D5 F5 A5 D6 | D6 A#5 G5 A#5 D6 C6 A#5 G5 | A5 C#6 E6 C#6 A5 G5 F5 E5 | D5 - - - - . . .'],
+   B:['Bb F C Gm','F5 - A#5 - D6 - C6 A#5 | A5 - - . F5 . C5 . | E5 G5 C6 G5 E5 G5 C6 E6 | D6 - - - A#5 - G5 -'],
+   C:['Gm A Bb A','G5 A#5 D6 A#5 G5 D5 G5 A#5 | A5 C#6 E6 C#6 A5 E5 A5 C#6 | D6 F6 A#5 D6 F5 A#5 D5 F5 | E5 - - - C#5 - A4 -']}}),
+  SONG({ms:150,w:'triangle',v:.036,pd:.011,bar:6,bp:'R.5.5.',d:'k...h.',o:'A A2 B A C B A2',S:{ // 전주곡 : 침식된 달빛 무곡 (아슈타로테) — 달빛 아래 왈츠
+   A:['F#m D Bm C#','C#6 - - A5 - F#5 | A5 - - F#5 - D5 | D5 - F#5 B5 - A5 | G#5 - - - F5 .'],
+   A2:['F#m D E A','C#6 - - A5 - F#5 | A5 - - F#5 - D5 | E5 - G#5 B5 - D6 | C#6 - - - - .'],
+   B:['D E C#m F#m','F#6 - - D6 - A5 | E6 - - B5 - G#5 | E6 - D#6 E6 - C#6 | A5 - - - - .'],
+   C:['Bm F#m G C#','D6 - C#6 B5 - F#5 | C#6 - B5 A5 - F#5 | B5 - A5 G5 - D5 | F5 - - G#5 - .']}}),
+  SONG({ms:110,w:'sawtooth',v:.017,bp:'R.RR5.RO',d:'k.hsk.hsk.hsk.ss',dd:{C:'k.h.s.h.'},o:'A A2 B A2 C B A',S:{ // 1막 : 역동하는 악몽 카발레타 (태초의 악몽) — 몰아치는 빠른 아리아
+   A:['Bm G A F#','B4 . D5 F#5 B5 - A5 F#5 | G5 . B5 . D6 - B5 G5 | A5 . C#6 . E6 - C#6 A5 | A#5 - - - F#5 - - .'],
+   A2:['Bm G Em F#','B4 . D5 F#5 B5 - A5 F#5 | G5 . B5 . D6 - E6 D6 | B5 . G5 . E5 . G5 B5 | A#5 - - - C#6 - - -'],
+   B:['Em A D G','E6 - D6 - B5 - G5 . | C#6 - B5 - A5 - E5 . | F#5 . A5 . D6 . F#6 . | G6 - - - D6 - B5 .'],
+   C:['Em F# Bm Bm','G5 . G5 . B5 - E6 . | F#5 . A#5 . C#6 - F#6 . | F#6 - D6 - B5 - F#5 - | B5 - - - - . . .']}}),
+  SONG({ms:175,w:'triangle',v:.035,pd:.012,bp:'R.......',ap:'0.1.2.3.',d:'....h.....h..s..',dd:{C:'........'},o:'A A2 B A C B A2',S:{ // 아브렐슈드: 꿈
   A:['C D Em D','E5 - G5 - B5 - - . | A5 - F#5 - D5 - - . | G5 - B5 - D6 - - . | C6 - B5 - A5 - F#5 -'],
   A2:['C D Em Am','E5 - G5 - B5 - - . | A5 - F#5 - D5 - - . | G5 - B5 - E6 - D6 - | C6 - - - - - . .'],
   B:['Am Em F G','C6 - - - B5 - A5 - | G5 - - - E5 - - - | F5 - A5 - C6 - - - | B5 - - - D6 - - -'],
-  C:['C D C D','G6 . E6 . C6 . G5 . | F#6 . D6 . A5 . F#5 . | E6 . C6 . G5 . E5 . | D6 - - - - - . .']}}),
- r8:SONG({ms:160,w:'sawtooth',v:.016,bp:'R..R....',d:'k...s..hk...s.h.',dd:{C:'k.......'},o:'A A2 B A C B A2',S:{ // 일리아칸: 질병
+  C:['C D C D','G6 . E6 . C6 . G5 . | F#6 . D6 . A5 . F#5 . | E6 . C6 . G5 . E5 . | D6 - - - - - . .']}})], // 2막 : 몽환의 아리아 (아브렐슈드)
+ r8:[
+  SONG({ms:180,w:'triangle',v:.036,pd:.013,bp:'R...R...',ap:'0.1.2.1.',d:'k.......s.......',o:'A A2 B A C A2',S:{ // 1관 비통의 지배자 마우르그: 느린 비가
+   A:['Dm Gm A Dm','A5 - - - F5 - E5 D5 | D5 - - - A#4 - - . | C#5 - E5 - A5 - G5 - | F5 - - - - - . .'],
+   A2:['Dm Bb Gm A','A5 - - - F5 - E5 D5 | D5 - F5 - A#5 - - . | A#5 - A5 - G5 - E5 - | E5 - - - C#5 - - -'],
+   B:['Bb F Gm A','D6 - - - C6 - A#5 - | C6 - - - A5 - F5 - | G5 - A#5 - D6 - C6 A#5 | A5 - - - - - . .'],
+   C:['Gm Dm Eb A','G5 - - - A#5 - - - | A5 - - - F5 - - - | G5 - - - D#5 - - - | C#5 - - - E5 - - -']}}),
+  SONG({ms:160,w:'sawtooth',v:.016,bp:'R..R....',d:'k...s..hk...s.h.',dd:{C:'k.......'},o:'A A2 B A C B A2',S:{ // 일리아칸: 질병
   A:['Em Bb Em F','E5 . . F5 . . E5 . | A#4 - - - - - . . | E5 . . F5 . . G5 . | F5 - E5 - D#5 - - .'],
   A2:['Em Bb Em F','E5 . . F5 . . E5 . | A#4 - B4 - C5 - . . | G5 . . F5 . . E5 . | F5 - - - - - . .'],
   B:['Am Eb Am Bdim','C5 - - . A4 . . . | D#5 - - . A#4 . . . | E5 - D#5 - C5 - A4 - | B4 - D5 - F5 - - -'],
-  C:['Em F Em F','E4 - F4 - E4 - F4 - | A#4 - - - B4 - - - | E5 - F5 - E5 - F5 - | A#5 - - - B5 - - -']}}),
- r9:{...BGB[2],ms:115}}; // 카멘: 어둠, 가장 빠르고 웅장하게
+  C:['Em F Em F','E4 - F4 - E4 - F4 - | A#4 - - - B4 - - - | E5 - F5 - E5 - F5 - | A#5 - - - B5 - - -']}}), // 2관 쇠락의 군주: 잠식된 감옥
+  SONG({ms:118,w:'sawtooth',v:.018,dw:'square',dv:.007,bp:'RRR.RRR.',d:'k.k.s.k.k.kks.st',dd:{C:'k...c...'},o:'A A2 B A C B A2',S:{ // 3관 역병의 처형장: 삼전음이 섞인 무거운 질주
+   A:['Bbm Bbm Gb F','A#4 . A#4 . C#5 - A#4 . | E5 - - . D#5 . C#5 . | C#5 . F#5 . A#5 - G#5 F#5 | F5 - - - A5 - C6 -'],
+   A2:['Bbm E Bbm F','A#4 . A#4 . C#5 - A#4 . | G#5 - - . E5 . B4 . | A#4 . C#5 . F5 - A#5 . | A5 - - - - . . .'],
+   B:['Ebm Bbm Gb F','D#5 - F#5 - A#5 - - . | C#6 - - . A#5 . F5 . | F#5 - A#5 - C#6 - D#6 - | C6 - - - A5 - F5 -'],
+   C:['Gb Ab Bbm Bbm','A#5 . A#5 . C#6 - A#5 . | C6 . C6 . D#6 - C6 . | C#6 - C6 - A#5 - F5 - | A#5 - - - - . . .']}})],
+ r9:[
+  SONG({ms:150,w:'square',v:.018,pd:.011,bp:'R..R..R.',d:'k..tk.t.',dd:{B:'k..tk.ts'},o:'A A2 B A C B A2',S:{ // 신월, 진홍빛 신앙 (킬리네사): 북소리 위의 프리지안 제례
+   A:['Am Bb Am Bb','A4 - - . C5 - E5 . | D5 - - - A#4 - - . | A4 - C5 - E5 - A5 . | G5 - F5 - D5 - - .'],
+   A2:['Am Bb Gm Am','A4 - - . C5 - E5 . | F5 - - - D5 - A#4 . | G4 - A#4 - D5 - F5 - | E5 - - - - . . .'],
+   B:['Dm Bb C Bb','F5 - A5 - D6 - - . | D6 - C6 - A#5 - - . | C6 - - . G5 . E5 . | D5 - - - A#4 - - -'],
+   C:['Dm Am Bb E','D6 . D6 . C6 - A5 . | C6 . C6 . A#5 - A5 . | A#5 - A5 - G5 - F5 - | E5 - - - G#5 - - -']}}),
+  SONG({ms:112,w:'sawtooth',v:.017,bp:'RRRRRRRR',d:'k.hsk.hs',dd:{C:'k.k.s.k.'},o:'A A2 B A2 C B A',S:{ // 초승, 드리우는 암운 (발리나크): 시간에 쫓기는 어둠의 기사
+   A:['Em C D B','E5 . G5 . B5 . E6 . | E6 - D6 C6 G5 . . . | F#5 . A5 . D6 . F#6 . | D#6 - - - B5 - - .'],
+   A2:['Em C Am B','E5 . G5 . B5 . E6 . | G6 - F#6 E6 C6 . . . | A5 . C6 . E6 . D6 C6 | B5 - - - D#6 - F#6 -'],
+   B:['C G D Em','G6 - - . E6 . C6 . | D6 - - . B5 . G5 . | A5 - F#5 - D5 - F#5 A5 | B5 - - - - . . .'],
+   C:['Am Em F B','C6 . C6 . E6 - C6 . | B5 . B5 . G5 - E5 . | A5 . C6 . F6 - E6 . | D#6 - - - F#6 - B6 -']}}),
+  SONG({ms:120,w:'sawtooth',v:.018,dw:'square',dv:.007,pd:.011,bp:'R.RR5.RO',d:'k.hsk.hs',dd:{I:'k.......',D:'k...s...',C:'k.k.s.k.'},o:'I A A2 B A2 C B D A2',S:KS}), // 상현, 이지러진 진홍빛 달 (카멘): 카멘의 주제
+  SONG({ms:112,w:'sawtooth',v:.018,dw:'square',dv:.008,pd:.012,bp:'R.RR5.RO',ap:'0.1.2.3.',d:'k.hsk.hsk.hsk.ss',dd:{I:'c.......k.......',B:'c.hsk.hsk.hsc.ss'},o:'I A2 B C A B D A2',S:KS})], // 만월, 여명 속으로 사라질 (카멘): 주제를 더 웅장하게
+ r9s:SONG({ms:120,w:'triangle',v:.036,pd:.014,bp:'R...5...',ap:'01230123',d:'k.h.s.h.',o:'S S2 T S2 T S',S:{ // 별을 제패한 자, 카멘: 별빛처럼 반짝이는 장조로 비튼 주제
+   S:['Ab Eb Fm Db','C6 - - . D#6 . G#6 . | G6 - - . D#6 . A#5 . | C6 - D#6 - G#6 - G6 - | F6 - - - C#6 - - .'],
+   S2:['Ab Eb Db G','C6 - - . D#6 . G#6 . | G6 - A#6 - G6 - D#6 . | F6 - D#6 - C#6 - C6 - | B5 - - - D6 - G6 -'],
+   T:['Fm Cm Db Eb','G#6 - G6 - F6 - C6 . | D#6 - D6 - C6 - G5 . | F6 - - - G#6 - - - | G6 - - - A#6 - - -']}}),
+ r9e:SONG({ms:100,w:'sawtooth',v:.019,dw:'square',dv:.009,pd:.012,bp:'RRRR5.RO',ap:'0.1.2.3.',d:'k.hsk.hsk.hsk.ss',dd:{B:'c.hsk.hsk.hsc.ss',D:'c...s...k...s...'},o:'A2 C A B D A2 B',S:KS})}; // 이클립스, 카멘: 가장 빠르게 몰아치는 마지막 주제
 // 재생: 25ms마다 0.15초 앞까지 칸을 미리 예약(타이머가 밀려도 박자 유지). 탭이 숨었다 돌아오면 밀린 칸은 한꺼번에 울리지 않고 건너뜀
 let BT=0,bLast=null;
-function bgm(on){clearInterval(BT);BT=0;if(!on||!bOn||!sOn)return;const a=ac();if(!a)return;const e=C&&C.enc,P=e&&e.kind!=='ch'?BGB:BGD;let T=e&&(e.kind==='gd'?BGS.gd:e.kind==='raid'?BGS[e.rid]:null);if(!T)do T=P[rnd(0,P.length-1)];while(P.length>1&&T===bLast);bLast=T;
+function bgm(on){clearInterval(BT);BT=0;if(!on||!bOn||!sOn)return;const a=ac();if(!a)return;const e=C&&C.enc,P=e&&e.kind!=='ch'?BGB:BGD;const mu=C&&C.B&&C.B.mu,sg=e&&e.kind==='raid'?BGS[e.rid]:null;let T=mu?BGS[mu]:e&&e.kind==='gd'?BGS.gd:Array.isArray(sg)?sg[e.gi]||sg[0]:sg;if(!T)do T=P[rnd(0,P.length-1)];while(P.length>1&&T===bLast);bLast=T;
  const sp=T.ms/1000,L=T.st.length;let i=0,nx=a.currentTime+.06;
  BT=setInterval(()=>{if(!sOn||!bOn){clearInterval(BT);BT=0;return}const now=a.currentTime;if(nx<now-.05){const k=Math.ceil((now-nx)/sp);i+=k;nx+=k*sp}
-  while(nx<now+.15){const[m,h,b,ar,d]=T.st[i%L],dl=Math.max(0,nx-now);
-   if(m)tone(m,h>1?h*sp*.9:sp*.8,T.w,T.v,0,dl);if(b)tone(b,sp*1.5,'triangle',.06,0,dl);if(ar)tone(ar,sp*.9,'triangle',T.av,0,dl);
-   if(d==='k')tone(120,.08,'triangle',.09,45,dl);else if(d==='s')noise(.07,.05,dl);else if(d==='h')noise(.02,.025,dl);
+  while(nx<now+.15){const[m,h,b,ar,d,pc]=T.st[i%L],dl=Math.max(0,nx-now),hd=h>1?h*sp*.9:sp*.8;
+   if(m){tone(m,hd,T.w,T.v,0,dl);if(T.dw)tone(m/2,hd,T.dw,T.dv,0,dl)}if(b)tone(b,sp*1.5,T.bw||'triangle',T.bv||.06,0,dl);if(ar)tone(ar,sp*.9,'triangle',T.av,0,dl);
+   if(pc)pc.forEach(f=>pad(f,(T.bar||8)*sp,T.pd,dl));
+   if(d==='k')tone(120,.08,'triangle',.09,45,dl);else if(d==='s')noise(.07,.05,dl);else if(d==='h')noise(.02,.025,dl);else if(d==='t')tone(150,.18,'triangle',.08,70,dl);else if(d==='c'){noise(.45,.045,dl);tone(120,.08,'triangle',.09,45,dl)}
    nx+=sp;i++}},25)}
 // ---------- 저장 ----------
 const DAY=864e5,H=36e5;
@@ -1847,7 +1948,7 @@ function play(i){const d=CD[C.hand[i]];if(!d)return;if(C.stn&&!d.wup){toast(C.ha
 function ult(){if(C.stn)return;if(C.bz){if(C.bzT!=='b')return;sfx('ult');fqP(['rage','boss',0,{dy:20}],['dbl','boss',.14,{dy:20}]);C.fl.push(['피의 해방!','']);log('피의 해방 — 폭주를 터뜨렸다! (탈진 없음)');apply({dmg:16,stg:20});if(!C)return;C.bz=0;C.bzT='';C.bzF=Date.now();after();return}
  if(C.idg<100)return;C.idg=0;const t=G.ide==='bigi'?'b':'m';C.bzT=t;C.bzF=Date.now();sfx('ult');fqP(['rage','mei',0,{}],['rage','mei',.16,{}]);C.fl.push(['폭주!','']);
  if(t==='b'){C.bz=3;log('폭주 — 3턴 동안 주는 피해 +40%, 치명타 +20%')}else{C.bz=1;C.mh=Math.max(1,Math.ceil(C.mh*.25));C.hp=Math.min(C.hp,C.mh);log('광기 — 폭주가 끝나지 않는다! 최대 HP 25% · 주는 피해 +25% · 받는 피해 -70%')}after()}
-function after(){if(C.die_){lose(C.die_);return}if(C.B.hp<=0){if(C.wave<C.enc.en.length-1){C.wave++;fqP(['poof','boss',0]);C.B=C.enc.en[C.wave];C.enter=true;C.fl.push(['처치!','']);log(`처치! 다음 적 — ${C.B.n}`);if(C.B.intro)log(C.B.intro);prep()}else{win();return}}render()}
+function after(){if(C.die_){lose(C.die_);return}if(C.B.hp<=0){if(C.wave<C.enc.en.length-1){C.wave++;fqP(['poof','boss',0]);const pmu=C.B.mu||'';C.B=C.enc.en[C.wave];if((C.B.mu||'')!==pmu)bgm(true);C.enter=true;C.fl.push(['처치!','']);log(`처치! 다음 적 — ${C.B.n}`);if(C.B.intro)log(C.B.intro);prep()}else{win();return}}render()}
 // 시간 정지 물약(C.tst): 이번 턴 피해 무시. g=1(기믹형 전멸기)만 통과. pdm=직접 HP 피해용
 const pdm=x=>C.tst?0:x;
 function hurt(v,g){if(C.tst&&!g)return 0;v=Math.round(v*(C.stn?1.3:1)*dv('bdm')*(1+(C.mw||0)*.2)*(1+ev('doll')/300)*(1-ev('iron')/100)*(C.bzT==='m'&&!g?.3:1));const a=Math.min(C.blk,v);C.blk-=a;C.hp=Math.max(0,C.hp-(v-a));C.hit=true;const pf=C.pf=C.pf||[];if(v-a>0)pf.push([v-a,'']);if(a>0)pf.push([`막음 ${a}`,'b']);return v-a}
