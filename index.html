@@ -376,6 +376,28 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
  .hero{grid-template-columns:64px minmax(0,1fr)}.hero img{width:64px;height:64px}
 }
 @media(max-width:380px){.nav button{font-size:min(11px,2.9vw);letter-spacing:-.08em;white-space:nowrap}.top{font-size:11px}}
+/* 메인 메뉴 배치 — 폰: 5칸 바 + 더보기 시트, PC: 왼쪽 사이드바 + 넓은 본문 */
+.nav.nvF{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.nav.nvM{display:none;grid-template-columns:repeat(5,minmax(0,1fr))}
+.sub{display:none}.msb,.msh{display:none}
+@media(max-width:760px){
+ .nav.nvF{display:none}.nav.nvM{display:grid}.nav.nvM button{font-size:13px;letter-spacing:0}
+ .sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 3px 12px;background:var(--k);padding:3px;box-shadow:0 0 0 3px var(--k)}
+ .sub button{min-height:34px;font-size:13px;box-shadow:none;background:var(--p);padding:0}.sub button.on{background:var(--gold);color:#2a1605}
+ .msb{display:block;position:fixed;inset:0;z-index:6;background:#000a}
+ .msh{display:grid;position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));z-index:7;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));background:var(--k);box-shadow:0 -3px 0 var(--gold)}
+ .msh button{min-height:52px;font-size:14px}.msh button.on{background:var(--gold);color:#2a1605}
+}
+@media(min-width:1100px){
+ body.mn #app{max-width:1480px;margin:0 0 0 calc(184px + max(0px,(100vw - 184px - 1480px)/2));padding-left:20px;padding-right:20px}
+ body.mn .top{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+ body.mn .nav.nvF{top:0;right:auto;width:184px;display:flex;flex-direction:column;gap:4px;padding:12px 10px calc(12px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:3px 0 0 #0006}
+ body.mn .nav.nvF button{flex:none;min-height:42px;text-align:left;padding:0 16px;font-size:14px}
+ body.mn #ver{bottom:4px}
+}
+@media(min-width:1400px){
+ .pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
+ .pg>*{min-width:0}.pg>.hero,.pg>.grid2,.pg>.wide,.pg-deck>*,.pg-rank>*{grid-column:1/-1}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="app"></div><div id="toast"></div><div id="ver" aria-hidden="true"></div><canvas id="fxc" aria-hidden="true"></canvas>
 <script>{
@@ -1966,7 +1988,7 @@ let tt=0;function toast(t){const e=document.getElementById('toast');e.innerHTML=
 function checkReset(){const k=keys();if(G.daily.k!==k.hk)G.daily={k:k.hk,ch:0,gd:0};if(G.weekly.k!==k.dk){G.weekly={k:k.dk,cl:{}};G.earn=0}}
 const PKN={atk:'공격',multi:'연타',ctr:'카운터',chg:'무력화',buff:'강화',weak:'약화'};
 // 공략을 숨기는 보스 기믹 설명 (KW 공용)
-const VER='v1.112';document.getElementById('ver').textContent=VER;  // 패치 버전: tools/pages.py가 배포 때마다 pages 커밋 수+1로 갱신
+const VER='v1.113';document.getElementById('ver').textContent=VER;  // 패치 버전: tools/pages.py가 배포 때마다 pages 커밋 수+1로 갱신
 const KWG='보스 기믹. 공략법은 직접 찾아야 함.';
 const KW={'직업 시너지':()=>isD()?'디스트로이어 카드 사용 시 중력 코어 +1.':'버서커 카드 사용 시 분노 +8.','중력 코어':'집중 카드로 충전 (최대 3). 해방 카드가 전부 소모.','집중 스킬':'중력 코어 생성 (최대 3).','중력 해방':()=>ideK()==='rh'?'중력 코어 전부 소모. 코어당 피해 +30% · 무력화 +15% · 치명타 +12%.':ideK()==='gt'?'중력 코어 전부 소모. 코어당 피해 +15% · 무력화 +30%.':'중력 코어 전부 소모. 코어당 피해 +15% · 무력화 +15%.','분노의 망치':'해방 코어당 피해 +30% · 치명타 +12%. 초중력 2턴: 즉시 코어 3 · 주는 피해 +25%.','중력 수련':'해방 코어당 피해 +15% · 무력화 +30%. 초중력 4턴(발동 턴 포함): 다운 면역 · 받는 피해 -50% · 매 턴 볼텍스 그라비티 자동 발사(피해 12 · 무력화 35 · 카운터). 초중력 게이지 획득량 -40%.','아드로핀':'공격력 +30% · 매 턴 최대 기력 +1. 턴 종료 시 1씩 감소.','폭주':()=>ideK()==='mad'?'분노 게이지가 가득 차면 사용. 광기: 폭주 영구 지속 · 피해 +25% · 받는 피해 -70% · 최대 HP 25%.':'분노 게이지가 가득 차면 사용. 광전사의 비기: 폭주 3턴 · 피해 +40% · 치명타 +20% · 피의 해방(피해 16 · 무력화 20)으로 마무리.','광전사의 비기':'폭주 3턴: 피해 +40% · 치명타 +20%. 피의 해방(피해 16 · 무력화 20)으로 마무리.','광기 각인':'폭주 영구 지속. 피해 +25% · 받는 피해 -70% · 최대 HP 25%.','레드 더스트':'공격력 증가. 턴 종료 시 1씩 감소.','관문당 1번':'관문마다 1회 (레이드 밖에선 전투마다 1회).','다운 게이지':'피격 시 증가, 100이면 다음 턴 넘어짐. 방어로 전부 막으면 절반, 피격 없는 턴엔 -20.','넘어짐':'기력 0 · 받는 피해 +30% · 카드 사용 불가. 기상기로 즉시 기상 가능.','기상기':'넘어졌을 때 즉시 기상. 사용 후 10턴 뒤 재충전.','다운 공격':'다운 게이지 증가량: 무력화 필요 100 · 카운터 가능 50 · 연타 30 · 일반 25. 방어로 전부 막으면 절반.','취약':'받는 피해 +20%. 턴 종료 시 1씩 감소.','쇠약':'주는 피해 -25%. 턴 종료 시 1씩 감소.',
  '출혈':'턴 종료 시 중첩×2 피해.',
@@ -2503,7 +2525,11 @@ setInterval(()=>{if(!G||scr!=='town'||tab!=='life')return;const el=document.getE
 // ---------- 화면 ----------
 function topH(){return `<div class="top"><span>Lv <i>${ilvl()}</i></span><span>${ico('gold',24)}<i>${G.gold.toLocaleString()}</i></span><span>${ico('des',24)}<i>${G.mat.des}</i></span><span>${ico('grd',24)}<i>${G.mat.grd}</i></span><span>${ico('brk',24)}<i>${G.mat.brk}</i></span><button class="snd" data-a="snd">${sOn?'소리 켬':'소리 끔'}</button></div>`}
 const TABS=[['home','홈'],['daily','숙제'],['raid','레이드'],['ref','재련'],['inv','인벤'],['deck','덱'],['eng','각인'],['life','생활'],['shop','상점'],['rank','랭킹'],['set','설정']];
-function navH(){const T=dev()?[...TABS,['dev','개발']]:TABS;return `<nav class="nav" style="grid-template-columns:repeat(${T.length},minmax(0,1fr))">${T.map(([k,n])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</nav>`}
+// 메뉴: PC(1100px 이상)는 왼쪽 세로 사이드바, 폰(760px 이하)은 5칸(홈·숙제·레이드·성장·더보기). 성장=재련·각인·덱(상단 작은 탭), 더보기=나머지(격자 시트)
+const TG=[['ref','재련'],['eng','각인'],['deck','덱']],TM=[['inv','인벤'],['life','생활'],['shop','상점'],['rank','랭킹'],['set','설정']];let gTab='ref',mOpen=false;
+function navH(){const T=dev()?[...TABS,['dev','개발']]:TABS,M=dev()?[...TM,['dev','개발']]:TM,b=(k,n,on,a='tab')=>`<button class="${on?'on':''}" data-a="${a}" data-v="${k}">${n}</button>`,inG=TG.some(t=>t[0]===tab),inM=M.some(t=>t[0]===tab);
+ return `<nav class="nav nvF" style="--n:${T.length}">${T.map(([k,n])=>b(k,n,tab===k)).join('')}</nav><nav class="nav nvM">${b('home','홈',tab==='home')+b('daily','숙제',tab==='daily')+b('raid','레이드',tab==='raid')+b(gTab,'성장',inG)+b('','더보기',inM||mOpen,'more')}</nav>${mOpen?`<div class="msb" data-a="more"></div><div class="msh">${M.map(([k,n])=>b(k,n,tab===k)).join('')}</div>`:''}`}
+function subH(){return TG.some(t=>t[0]===tab)?`<div class="sub">${TG.map(([k,n])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>`:''}
 function homeH(){const c=CL[G.cls],k=keys(),dl=2-G.daily.ch+1-G.daily.gd,rd=RAIDS.filter(r=>{const c=G.weekly.cl[r.id]||0;return !r.off&&c<r.gates.length&&ilvl()>=(r.gates[c].req||r.req)}).length;
  return `<div class="box hero">${img(G.cls)}<div><h1>${esc(G.nm)} <small class="dim" style="font-size:13px;text-shadow:none">${c.n}</small></h1>${nmEd?`<div class="nmr"><input id="nmi" maxlength="12" value="${esc(G.nm)}" aria-label="새 이름 (최대 12자)" autocomplete="off" enterkeyhint="done"><button data-a="nmsave">저장</button><button data-a="nmno">취소</button></div>`:`<button class="nmb" data-a="nmed">이름 변경</button>`}<div class="big">Lv ${ilvl()}</div><div>전투력 <b style="color:var(--gold)">${cp().toLocaleString()}</b></div><div class="dim">${c.d}</div></div></div>
  ${clsH()}${ideH()}<div class="grid2"><div class="box"><h2>능력치</h2><div class="kv"><span>전투력</span><span>${cp().toLocaleString()}</span><span>공격력</span><span>+${Math.round((dmgMul()-1)*100)}% (무기 +${eL('w')})</span><span>${kw('치명타')}</span><span>${Math.round(crR()*100)}% · 피해 ${Math.round(crD()*100)}%</span><span>최대 HP</span><span>${maxHp()}</span><span>시작 방어</span><span>${sBlk()}</span><span>각인</span><span>${G.eng.map(e=>`${RL[e].n} <small style="color:${GC[(G.es[e]-1)>>2]}">${(G.es[e]-1)%4+1}</small>`).join(', ')||'없음'}</span><span>덱</span><span>${G.deck.length}장</span></div></div>
@@ -2735,11 +2761,11 @@ function enOrbs(){const now=performance.now(),D=480,A=C.enA||(C.enA={}),p=C._enP
  if(p!==C.en){for(let i=Math.min(p,C.en);i<Math.max(p,C.en);i++)A[i]=[C.en>p?'enGain':'enUse',now];clearTimeout(C._enT);const c=C;C._enT=setTimeout(()=>{if(C===c)render()},D+40)}C._enP=C.en;
  let n=Math.max(3,C.en);for(const k in A){if(now-A[k][1]>D)delete A[k];else n=Math.max(n,+k+1)}
  return Array.from({length:n},(_,i)=>A[i]?`<i class="eo" style="background-image:url(${SPR[A[i][0]]});animation-delay:-${Math.round(now-A[i][1])}ms"></i>`:ico(i<C.en?'enOn':'enOff',28)).join('')}
-function render(){kwHide();
+function render(){kwHide();document.body.classList.remove('mn');
  if(scr==='title'){$.innerHTML=newH();return}
  if(scr==='fight'){$.innerHTML=fightH();const art=document.getElementById('art');C.fl.forEach(([t,c],j)=>{const s=document.createElement('span');s.className='fl '+c;s.textContent=t;s.style.marginLeft=(j%3-1)*34+'px';s.style.animationDelay=j*.08+'s';art.appendChild(s)});const meB=$.querySelector('.me');(C.pf||[]).forEach(([t,c],j)=>{const s=document.createElement('span');s.className='fl pf '+c;s.textContent=t;s.style.marginLeft=(j%2?40:-10)+'px';s.style.animationDelay=j*.1+'s';meB.appendChild(s)});C.pf=[];(C.fresh||[]).forEach((_,j)=>sfx('deal',j*.06));if(C.ban){const n=document.createElement('div');n.className='banner '+C.ban[1];n.textContent=C.ban[0];document.body.appendChild(n);setTimeout(()=>n.remove(),850)}if(C.fq&&C.fq.length){runFx(C.fq);C.fq=[]}C.fl=[];C.shake=false;C.hit=false;C.fresh=[];C.bdeal=false;C.ban=null;C.enter=false;C.atk=false;return}
  if(scr==='res'){$.innerHTML=`<div class="res">${topH()+resH()}</div>`;if(RES.win){const n=document.createElement('div');n.className='banner w';n.textContent='VICTORY';document.body.appendChild(n);setTimeout(()=>n.remove(),850)}return}
- checkReset();if(tab==='dev'&&!dev())tab='set';const body={inv:invH,home:homeH,daily:dailyH,raid:raidH,ref:refH,deck:deckH,eng:engH,life:lifeH,shop:shopH,rank:rankH,set:setH,dev:devH}[tab]();$.innerHTML=topH()+body+navH();if(tab==='deck'){const t=$.querySelector('.top');if(t)$.style.setProperty('--tth',t.offsetHeight+'px')}if(lFx&&tab==='life'){const t=document.getElementById('lt');if(t&&!noMo()){t.classList.add('chp');lFx.forEach((i,j)=>{const s=document.createElement('span');s.className='lfl';s.innerHTML=ico('lw'+i,48);s.style.left=`calc(50% + ${(j-(lFx.length-1)/2)*44-24}px)`;s.style.animationDelay=j*.08+'s';t.appendChild(s)})}}lFx=null;if(fx){const el=document.getElementById('rf-'+fx[1]);if(el){el.classList.add(fx[0]==='ok'?'flashok':'flashno');if(fx[0]==='ok')burst(el)}fx=null}}
+ checkReset();if(tab==='dev'&&!dev())tab='set';const body={inv:invH,home:homeH,daily:dailyH,raid:raidH,ref:refH,deck:deckH,eng:engH,life:lifeH,shop:shopH,rank:rankH,set:setH,dev:devH}[tab]();document.body.classList.add('mn');$.innerHTML=topH()+`<main class="pg pg-${tab}">${subH()+body}</main>`+navH();if(tab==='deck'){const t=$.querySelector('.top');if(t)$.style.setProperty('--tth',t.offsetHeight+'px')}if(lFx&&tab==='life'){const t=document.getElementById('lt');if(t&&!noMo()){t.classList.add('chp');lFx.forEach((i,j)=>{const s=document.createElement('span');s.className='lfl';s.innerHTML=ico('lw'+i,48);s.style.left=`calc(50% + ${(j-(lFx.length-1)/2)*44-24}px)`;s.style.animationDelay=j*.08+'s';t.appendChild(s)})}}lFx=null;if(fx){const el=document.getElementById('rf-'+fx[1]);if(el){el.classList.add(fx[0]==='ok'?'flashok':'flashno');if(fx[0]==='ok')burst(el)}fx=null}}
 function burst(el){if(!noMo())fxAt('shine',el)}
 function fly(b){if(noMo())return;const r=b.getBoundingClientRect(),c=b.cloneNode(true);c.classList.remove('deal');Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',margin:0,zIndex:19,pointerEvents:'none',animation:'none'});document.body.appendChild(c);
  requestAnimationFrame(()=>{const t=document.getElementById('art');if(!t){c.remove();return}const q=t.getBoundingClientRect();c.animate([{transform:'none',opacity:1},{transform:`translate(${q.left+q.width/2-r.left-r.width/2}px,${q.top+q.height/2-r.top-r.height/2}px) scale(.4) rotate(12deg)`,opacity:0}],{duration:300,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>c.remove()})}
@@ -2788,7 +2814,8 @@ function act(b){const a=b.dataset.a,v=b.dataset.v;if(C&&C.st)C.st.cur=null;ac();
  if(a==='bgm'){bOn=!bOn;saveSnd();render();return}
  if(a==='new'){if(!CL[v])return;G=fresh(v);checkReset();save();scr='town';tab='home'}
  else if(a==='cont'){checkReset();scr='town';tab='home';scrollTo(0,0)}
- else if(a==='tab'){tab=v;conf=false;nmEd=false;scrollTo(0,0)}
+ else if(a==='tab'){tab=v;if(TG.some(t=>t[0]===v))gTab=v;mOpen=false;conf=false;nmEd=false;scrollTo(0,0)}
+ else if(a==='more'){mOpen=!mOpen}
  else if(a==='nmed'){nmEd=true;render();const i=document.getElementById('nmi');if(i){i.focus();i.select()}return}
  else if(a==='nmno')nmEd=false;
  else if(a==='cls'){if(CL[v]&&G.cls!==v){const dk=G.dks=G.dks||{};dk[G.cls]=[...G.deck];G.cls=v;CL[v].start.forEach(k=>{const n=CL[v].start.filter(z=>z===k).length;if((G.cards[k]||0)<n)G.cards[k]=n});G.deck=(dk[v]||CL[v].start).filter(k=>CD[k]);{const cn={};G.deck=G.deck.filter(k=>(cn[k]=(cn[k]||0)+1)<=DL(k))}if(G.deck.length<10)G.deck=[...CL[v].start];save();toast(`${CL[v].n}로 바꿨어요`)}}
