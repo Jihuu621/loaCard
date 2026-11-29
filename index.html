@@ -71,7 +71,7 @@ h2{font-size:15px;margin:0 0 8px;color:var(--gold)}
 .card .ty{align-self:center;position:relative;margin:-12px 0 -3px;font-size:10px;font-weight:700;line-height:15px;padding:0 8px;letter-spacing:1px;background:var(--tc);color:#0a0610;box-shadow:0 0 0 2px var(--k)}
 .card .ds{flex:1;font-size:12px;color:var(--ink);opacity:.86;line-height:1.45;background:#0004;padding:4px 5px;text-align:center}
 .card.nope{animation:nope .32s cubic-bezier(.3,.7,.4,1)}@keyframes nope{20%{transform:translateX(-7px) rotate(-2deg)}45%{transform:translateX(6px) rotate(1.5deg)}70%{transform:translateX(-3px)}}
-.card.drag{z-index:5;transition:none;box-shadow:var(--csh),0 10px 0 #0006}.card.drag.go{box-shadow:var(--csh),0 0 0 6px var(--gold)}
+.card.drag{opacity:.3;transition:none}.card.dgf{transition:none;animation:none;box-shadow:var(--csh),0 10px 0 #0006}.card.dgf.go{box-shadow:var(--csh),0 0 0 6px var(--gold)}.card.dtl{box-shadow:var(--csh),-9px 0 0 -3px var(--gold)}.card.dtr{box-shadow:var(--csh),9px 0 0 -3px var(--gold)}
 
 .boss .art{position:relative;height:210px;display:grid;place-items:center;background:radial-gradient(closest-side,#ffffff10,transparent);margin-top:8px}
 .art img{height:100%;width:auto;max-width:100%}
@@ -1860,7 +1860,7 @@ let tt=0;function toast(t){const e=document.getElementById('toast');e.innerHTML=
 function checkReset(){const k=keys();if(G.daily.k!==k.hk)G.daily={k:k.hk,ch:0,gd:0};if(G.weekly.k!==k.dk){G.weekly={k:k.dk,cl:{}};G.earn=0}}
 const PKN={atk:'공격',multi:'연타',ctr:'카운터',chg:'무력화',buff:'강화',weak:'약화'};
 // 공략을 숨기는 보스 기믹 설명 (KW 공용)
-const VER='v1.85';document.getElementById('ver').textContent=VER;  // 패치 버전: tools/pages.py가 배포 때마다 pages 커밋 수+1로 갱신
+const VER='v1.86';document.getElementById('ver').textContent=VER;  // 패치 버전: tools/pages.py가 배포 때마다 pages 커밋 수+1로 갱신
 const KWG='보스 기믹. 공략법은 직접 찾아야 함.';
 const KW={'직업 시너지':()=>isD()?'디스트로이어 카드 사용 시 중력 코어 +1.':'버서커 카드 사용 시 분노 +8.','중력 코어':'집중 카드로 충전 (최대 3). 해방 카드가 전부 소모.','집중 스킬':'중력 코어 생성 (최대 3).','중력 해방':()=>ideK()==='rh'?'중력 코어 전부 소모. 코어당 피해 +30% · 무력화 +15% · 치명타 +12%.':ideK()==='gt'?'중력 코어 전부 소모. 코어당 피해 +15% · 무력화 +30%.':'중력 코어 전부 소모. 코어당 피해 +15% · 무력화 +15%.','분노의 망치':'해방 코어당 피해 +30% · 치명타 +12%. 초중력 2턴: 즉시 코어 3 · 주는 피해 +25%.','중력 수련':'해방 코어당 피해 +15% · 무력화 +30%. 초중력 4턴(발동 턴 포함): 다운 면역 · 받는 피해 -50% · 매 턴 볼텍스 그라비티 자동 발사(피해 12 · 무력화 35 · 카운터). 초중력 게이지 획득량 -40%.','아드로핀':'공격력 +30% · 매 턴 최대 기력 +1. 턴 종료 시 1씩 감소.','폭주':()=>ideK()==='mad'?'분노 게이지가 가득 차면 사용. 광기: 폭주 영구 지속 · 피해 +25% · 받는 피해 -70% · 최대 HP 25%.':'분노 게이지가 가득 차면 사용. 광전사의 비기: 폭주 3턴 · 피해 +40% · 치명타 +20% · 피의 해방(피해 16 · 무력화 20)으로 마무리.','광전사의 비기':'폭주 3턴: 피해 +40% · 치명타 +20%. 피의 해방(피해 16 · 무력화 20)으로 마무리.','광기 각인':'폭주 영구 지속. 피해 +25% · 받는 피해 -70% · 최대 HP 25%.','레드 더스트':'공격력 증가. 턴 종료 시 1씩 감소.','관문당 1번':'관문마다 1회 (레이드 밖에선 전투마다 1회).','다운 게이지':'피격 시 증가, 100이면 다음 턴 넘어짐. 방어로 전부 막으면 절반, 피격 없는 턴엔 -20.','넘어짐':'기력 0 · 받는 피해 +30% · 카드 사용 불가. 기상기로 즉시 기상 가능.','기상기':'넘어졌을 때 즉시 기상. 사용 후 10턴 뒤 재충전.','다운 공격':'다운 게이지 증가량: 무력화 필요 100 · 카운터 가능 50 · 연타 30 · 일반 25. 방어로 전부 막으면 절반.','취약':'받는 피해 +20%. 턴 종료 시 1씩 감소.','쇠약':'주는 피해 -25%. 턴 종료 시 1씩 감소.',
  '출혈':'턴 종료 시 중첩×2 피해.',
@@ -2478,9 +2478,12 @@ $.addEventListener('pointercancel',()=>{pd=null});
 // 마우스·펜: 손패 카드를 위로 끌어 올리면 사용 (터치는 세로 스크롤 때문에 탭만)
 let dg=null;
 $.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button)return;const b=e.target.closest('.cards [data-a="play"]');if(!b)return;dg={b,x:e.clientX,y:e.clientY,on:0}});
-addEventListener('pointermove',e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dg.on&&Math.hypot(dx,dy)<8)return;if(!dg.on){dg.on=1;dg.b.classList.add('drag');kwHide()}dg.b.style.transform=`translate(${dx}px,${Math.min(dy,20)}px) rotate(${dx/14}deg)`;dg.b.classList.toggle('go',dy<-70)});
-addEventListener('pointerup',e=>{const g=dg;dg=null;if(!g||!g.on)return;skipT=Date.now()+400;const go=e.clientY-g.y<-70;g.b.classList.remove('drag','go');g.b.style.transform='';if(go&&g.b.isConnected)act(g.b)});
-addEventListener('pointercancel',()=>{if(dg){dg.b.classList.remove('drag','go');dg.b.style.transform='';dg=null}});
+function dgTo(e){const L=[...$.querySelectorAll('.cards [data-a="play"]')];let j=-1,m=1e9;L.forEach((c,k)=>{const r=c.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,(e.clientY-r.top-r.height/2)*.5);if(d<m){m=d;j=k}});return[L,j]}
+function dgMk(){$.querySelectorAll('.card.dtl,.card.dtr').forEach(c=>c.classList.remove('dtl','dtr'))}
+function dgEnd(){const g=dg;dg=null;if(!g)return null;if(g.f)g.f.remove();g.b.classList.remove('drag');dgMk();return g}
+addEventListener('pointermove',e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dg.on&&Math.hypot(dx,dy)<8)return;if(!dg.on){dg.on=1;kwHide();const r=dg.b.getBoundingClientRect(),f=dg.b.cloneNode(true);f.removeAttribute('data-a');f.classList.remove('deal');f.classList.add('dgf');f.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:90;pointer-events:none`;$.appendChild(f);dg.f=f;dg.b.classList.add('drag')}const go=dy<-70;dg.f.style.transform=`translate(${dx}px,${dy}px) rotate(${Math.max(-12,Math.min(12,dx/14))}deg)`;dg.f.classList.toggle('go',go);dgMk();if(!go){const[L,j]=dgTo(e),i=L.indexOf(dg.b);if(j>=0&&i>=0&&j!==i)L[j].classList.add(j<i?'dtl':'dtr')}});
+addEventListener('pointerup',e=>{const g=dgEnd();if(!g||!g.on)return;skipT=Date.now()+400;if(e.clientY-g.y<-70){if(g.b.isConnected)act(g.b);return}if(!g.b.isConnected)return;const[L,j]=dgTo(e),i=L.indexOf(g.b);if(i<0||j<0||i===j||L.length!==C.hand.length)return;C.hand.splice(j,0,C.hand.splice(i,1)[0]);C.fresh=[];sfx('card');render()});
+addEventListener('pointercancel',()=>{dgEnd()});
 $.addEventListener('pointerup',e=>{const p=pd;pd=null;if(!p||Math.hypot(e.clientX-p.x,e.clientY-p.y)>16||Date.now()-p.t>800)return;let b=p.b;
  if(!b.isConnected){const n=document.elementFromPoint(e.clientX,e.clientY),c=n&&n.closest('[data-a]');if(!c||c.dataset.a!==p.a||c.dataset.v!==p.v||c.textContent!==p.tx)return;b=c}
  if(b.disabled)return;skipT=Date.now()+700;act(b)});
