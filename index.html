@@ -312,6 +312,21 @@ button.slot{cursor:pointer}button.slot:disabled{cursor:default}
 .ult.rdy{animation:pulse .8s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 3px var(--k),0 0 0 6px #e43b44}}
 .tedge{position:fixed;inset:0;z-index:18;pointer-events:none;animation:tedge 1.15s ease-out forwards}@keyframes tedge{0%{box-shadow:inset 0 0 0 0 #e43b4400}12%{box-shadow:inset 0 0 0 6px #e43b44cc,inset 0 0 60px #e43b4466}45%{box-shadow:inset 0 0 0 4px #e43b4488,inset 0 0 40px #e43b4433}60%{box-shadow:inset 0 0 0 6px #fee761cc,inset 0 0 50px #fee76155}to{box-shadow:inset 0 0 0 0 #fee76100,inset 0 0 0 #fee76100}}@media (prefers-reduced-motion:reduce){.tedge{animation-duration:.6s}}
 .banner{position:fixed;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none;font-weight:700;font-size:44px;text-shadow:4px 4px 0 var(--k);animation:ban .8s cubic-bezier(.2,.7,.3,1) forwards}
+/* 레이드 실패 연출: 화면 흑백 + 가운데 붉은 띠 배너가 가로로 촤악 펼쳐짐 */
+.lfail{position:fixed;inset:0;z-index:40;pointer-events:auto;-webkit-backdrop-filter:grayscale(1) brightness(.5);backdrop-filter:grayscale(1) brightness(.5);animation:lgr .7s ease both}
+@keyframes lgr{from{-webkit-backdrop-filter:grayscale(0) brightness(1);backdrop-filter:grayscale(0) brightness(1)}}
+.lfail .lb{position:absolute;left:0;right:0;top:38%;height:96px;display:grid;place-items:center;background:linear-gradient(90deg,transparent,#000000d0 18%,#000000ee 50%,#000000d0 82%,transparent);animation:lbin .42s cubic-bezier(.2,.8,.3,1) both}
+.lfail .lb::before{content:'';position:absolute;left:10%;right:10%;top:30%;bottom:-40px;background:radial-gradient(ellipse at 50% 70%,#b0182fa0,#6a0a1a50 45%,transparent 70%);pointer-events:none;animation:lsm 2.4s ease-in-out .3s both}
+.lfail .lb::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#a01428 15%,#ff5a6a 50%,#a01428 85%,transparent);box-shadow:0 0 12px #e0344f,0 0 3px #ff9aa4}
+.lfail .lb i{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);box-shadow:0 0 14px #ff5a6a;animation:lfl .5s ease-out both}
+.lfail .lb b{position:relative;color:#fff;font-size:26px;letter-spacing:2px;text-shadow:2px 2px 0 #000,0 0 12px #000;animation:ltx .5s ease-out .28s both}
+.lfail.out .lb{animation:lbout .4s ease-in both}
+@keyframes lbin{0%{clip-path:inset(49% 50% 49% 50%)}45%{clip-path:inset(49% 0 49% 0)}100%{clip-path:inset(0 0 0 0)}}
+@keyframes lfl{0%{transform:scaleX(0);opacity:1}45%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes ltx{from{opacity:0;letter-spacing:14px;filter:blur(3px)}}
+@keyframes lsm{0%{opacity:0;transform:scaleX(.6)}40%{opacity:1}100%{opacity:.7;transform:scaleX(1.1)}}
+@keyframes lbout{to{opacity:0;clip-path:inset(49% 0 49% 0)}}
+@media (prefers-reduced-motion:reduce){.lfail,.lfail .lb,.lfail .lb::before,.lfail .lb i,.lfail .lb b{animation:none!important}.lfail .lb i{opacity:0}}
 .banner.k{color:var(--ctr);background:#3fe0cf22}.banner.b{color:#fff;background:#ffffff33}.banner.w{color:var(--gold)}.banner.d{color:var(--hp);background:#e0344f22}
 @keyframes ban{0%{opacity:0;transform:scale(2)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 .res h1{animation:pop .5s cubic-bezier(.2,.7,.3,1) both}@keyframes pop{from{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}to{transform:none;opacity:1}}
@@ -340,6 +355,7 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
  .me{gap:4px 8px}.me .en{flex-wrap:wrap;max-width:96px;justify-content:flex-end}.en{--s:28px}.me .en img{width:28px!important;height:28px!important}
  .act{margin:0 -10px;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
  .banner{font-size:34px}
+ .lfail .lb{height:76px}.lfail .lb b{font-size:20px;letter-spacing:1px}
  .hero{grid-template-columns:64px minmax(0,1fr)}.hero img{width:64px;height:64px}
 }
 @media(max-width:380px){.nav button{font-size:min(11px,2.9vw);letter-spacing:-.08em;white-space:nowrap}.top{font-size:11px}}
@@ -1860,7 +1876,7 @@ let tt=0;function toast(t){const e=document.getElementById('toast');e.innerHTML=
 function checkReset(){const k=keys();if(G.daily.k!==k.hk)G.daily={k:k.hk,ch:0,gd:0};if(G.weekly.k!==k.dk){G.weekly={k:k.dk,cl:{}};G.earn=0}}
 const PKN={atk:'공격',multi:'연타',ctr:'카운터',chg:'무력화',buff:'강화',weak:'약화'};
 // 공략을 숨기는 보스 기믹 설명 (KW 공용)
-const VER='v1.96';document.getElementById('ver').textContent=VER;  // 패치 버전: tools/pages.py가 배포 때마다 pages 커밋 수+1로 갱신
+const VER='v1.97';document.getElementById('ver').textContent=VER;  // 패치 버전: tools/pages.py가 배포 때마다 pages 커밋 수+1로 갱신
 const KWG='보스 기믹. 공략법은 직접 찾아야 함.';
 const KW={'직업 시너지':()=>isD()?'디스트로이어 카드 사용 시 중력 코어 +1.':'버서커 카드 사용 시 분노 +8.','중력 코어':'집중 카드로 충전 (최대 3). 해방 카드가 전부 소모.','집중 스킬':'중력 코어 생성 (최대 3).','중력 해방':()=>ideK()==='rh'?'중력 코어 전부 소모. 코어당 피해 +30% · 무력화 +15% · 치명타 +12%.':ideK()==='gt'?'중력 코어 전부 소모. 코어당 피해 +15% · 무력화 +30%.':'중력 코어 전부 소모. 코어당 피해 +15% · 무력화 +15%.','분노의 망치':'해방 코어당 피해 +30% · 치명타 +12%. 초중력 2턴: 즉시 코어 3 · 주는 피해 +25%.','중력 수련':'해방 코어당 피해 +15% · 무력화 +30%. 초중력 4턴(발동 턴 포함): 다운 면역 · 받는 피해 -50% · 매 턴 볼텍스 그라비티 자동 발사(피해 12 · 무력화 35 · 카운터). 초중력 게이지 획득량 -40%.','아드로핀':'공격력 +30% · 매 턴 최대 기력 +1. 턴 종료 시 1씩 감소.','폭주':()=>ideK()==='mad'?'분노 게이지가 가득 차면 사용. 광기: 폭주 영구 지속 · 피해 +25% · 받는 피해 -70% · 최대 HP 25%.':'분노 게이지가 가득 차면 사용. 광전사의 비기: 폭주 3턴 · 피해 +40% · 치명타 +20% · 피의 해방(피해 16 · 무력화 20)으로 마무리.','광전사의 비기':'폭주 3턴: 피해 +40% · 치명타 +20%. 피의 해방(피해 16 · 무력화 20)으로 마무리.','광기 각인':'폭주 영구 지속. 피해 +25% · 받는 피해 -70% · 최대 HP 25%.','레드 더스트':'공격력 증가. 턴 종료 시 1씩 감소.','관문당 1번':'관문마다 1회 (레이드 밖에선 전투마다 1회).','다운 게이지':'피격 시 증가, 100이면 다음 턴 넘어짐. 방어로 전부 막으면 절반, 피격 없는 턴엔 -20.','넘어짐':'기력 0 · 받는 피해 +30% · 카드 사용 불가. 기상기로 즉시 기상 가능.','기상기':'넘어졌을 때 즉시 기상. 사용 후 10턴 뒤 재충전.','다운 공격':'다운 게이지 증가량: 무력화 필요 100 · 카운터 가능 50 · 연타 30 · 일반 25. 방어로 전부 막으면 절반.','취약':'받는 피해 +20%. 턴 종료 시 1씩 감소.','쇠약':'주는 피해 -25%. 턴 종료 시 1씩 감소.',
  '출혈':'턴 종료 시 중첩×2 피해.',
@@ -2046,7 +2062,7 @@ function gdDraw(){const g=GDQ;g.el.innerHTML=`<b>${g.it.t}!</b><div class="dim">
 function gdIn(k){const g=GDQ;if(!g)return;if(k!==g.seq[g.p]){sfx('hurt');gdEnd(false);return}sfx('card');g.p++;if(g.p>=g.seq.length){g.w++;if(g.w>=g.it.gd){gdEnd(true);return}gdWave();return}gdDraw()}
 function gdStart(it){if(GDQ||!C)return;const el=document.createElement('div');el.className='gdq';document.body.append(el);GDQ={it,el,w:0};gdWave();
  GDQ.tm=setInterval(()=>{const g=GDQ;if(!g)return;if(!C||!C.B||intent()!==g.it){gdEnd(null);return}const r=(g.T-Date.now())/g.L,b=document.getElementById('gdb');if(b)b.style.width=Math.max(0,r*100)+'%';if(r<=0)gdEnd(false)},50)}
-addEventListener('keydown',e=>{if(!GDQ)return;const k={ArrowLeft:0,ArrowUp:1,ArrowDown:2,ArrowRight:3}[e.key];if(k!=null){e.preventDefault();gdIn(k)}});
+addEventListener('keydown',e=>{if(!GDQ||LF)return;const k={ArrowLeft:0,ArrowUp:1,ArrowDown:2,ArrowRight:3}[e.key];if(k!=null){e.preventDefault();gdIn(k)}});
 // 섬광 돌진: 보스 칸 위로 섬광을 짧게 여러 번 — 마지막 섬광 색이 판정(붉음=반격 카운터)
 function f2Play(it,sq){let i=0;const go=()=>{if(!C||!C.B||intent()!==it)return;const bx=document.querySelector('.box.boss');if(!bx)return;const r=bx.getBoundingClientRect(),f=document.createElement('div');
  f.className='f2f '+sq[i];f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;document.body.append(f);sfx('card');setTimeout(()=>f.remove(),i<sq.length-1?160:230);
@@ -2166,7 +2182,10 @@ function endTurn(){const B=C.B;tEdge();bPlay(B.stun||B.cted);C.bdeal=true;holdP(
  if(B.lt&&B.hp>0&&C.hp>0){B.lt--;if(!B.lt){lose(B.limM||'제한 시간 초과 — 레이드에 실패했습니다');return}}
  if(!C.snH&&C.sn)C.sn=Math.max(0,C.sn-20);C.snH=0;C.stn=0;if(C.tst){C.tst=0;C.tsN=1}C.pk=null;C.rf=0;C.rd=0;C.gdX=0;C.sac=0;C.levd=0;C.dark=C.dkN||0;C.dkN=0;B.sh=0;C.ctw=0;C.tuy=0;B.stun=false;B.cted=false;B.vul=Math.max(0,B.vul-1);C.weak=Math.max(0,C.weak-1);if(C.adr)C.adr--;if(C.bzT==='b'&&C.bz&&!--C.bz){C.bzT='';log('폭주가 끝났다 — 광전사의 비기로 탈진 없음')}if((C.bzT==='r'||C.bzT==='g')&&C.bz&&!--C.bz){C.bzT='';log('초중력이 끝났다')}if(C.rdu){C.rdu--;if(!C.rdu)C.rdu_v=0}if(keep);else if(B.q&&B.q.length&&B.q[0]===it)B.q.shift();else B.pi++;C.quit=false;if(C.hp<hp0)setTimeout(()=>sfx('hurt'),120);else if(C.atk&&['atk','multi','ctr','chg'].includes(it.k))setTimeout(()=>sfx('block'),120);
  if(C.hp<=0){lose('쓰러졌습니다');return}startTurn();if(C.bz&&C.bzT==='g'){gFire();if(!C)return}if(B.hp<=0){after();return}render()}
-function lose(t){if(C&&C.enc&&C.enc.kind==='fb')return fbEnd(0,t);bgm(false);sfx('lose');RES={win:false,title:t,L:['보상이 없습니다. 입장 횟수는 차감되지 않았어요.']};scr='res';C=null;render()}
+function lose(t){if(C&&C.enc&&C.enc.kind==='fb')return fbEnd(0,t);const rf=C&&C.enc&&C.enc.kind==='raid'&&scr==='fight';bgm(false);sfx('lose');RES={win:false,title:t,L:['보상이 없습니다. 입장 횟수는 차감되지 않았어요.']};scr='res';C=null;if(rf)failFx(render);else render()}
+// 레이드 실패 연출: 전투 화면을 그대로 둔 채 흑백으로 바꾸고 실패 배너를 띄운 뒤 결과 화면으로. 그동안 입력은 막음(LF)
+var LF=0;function failFx(done){kwHide();LF=1;const o=document.createElement('div');o.className='lfail';o.innerHTML='<div class="lb"><i></i><b>공략에 실패하였습니다.</b></div>';document.body.appendChild(o);
+ setTimeout(()=>o.classList.add('out'),2300);setTimeout(()=>{o.remove();LF=0;done()},2700)}
 function win(){bgm(false);sfx('win');runFx([['poof','boss',0],['confetti','mid',.2]]);if(C.enc.kind==='fb')return fbEnd(1);const e=C.enc,L=[];const gold=v=>{G.gold+=v;L.push(`${ico('gold')} 골드 +${v}`)},mat=(k,v)=>{G.mat[k]+=v;L.push(`${ico(k)} ${MATN[k]} +${v}`)},hm=(k,v)=>{G.hm[k]+=v;L.push(`${ico(k)} ${HM[k][0]} +${v}`)};
  const drop=()=>{const k=gpick();addCard(k);L.push(`${ico(ci(k))} 카드 획득 — ${gnm(k)}`)};let picks=null;const t=e.t;
  if(e.kind==='ch'){G.daily.ch++;gold(180*t+rnd(0,60));mat('des',20*t+rnd(0,10));mat('grd',20*t+rnd(0,10));if(t>=2||Math.random()<.5)mat('brk',t);if(Math.random()<.35)drop();if(Math.random()<.5)giveItem(genItem(GT.ch[t-1]),L);giveBook(GT.ch[t-1],2,L);
